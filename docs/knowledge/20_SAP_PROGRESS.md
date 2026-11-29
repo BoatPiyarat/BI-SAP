@@ -1,3 +1,9 @@
+## 2026-11-30 — W4b real import-log load
+
+Copied the seven supplied attachments into the 2026-11-30 loader prefix, excluding parsed.json, and loaded LogIDs 23847/23850/23851/23883/23884. Parser/loader fixes cover Windows CLI resolution, exact staging schemas, LogID type stability, sparse XLSX columns, and TXT/XLSX pairing. Two fully corrected loads conserved 5 headers and 413 details.
+
+Four-level proof remains blocked by the supplied evidence: 23850 and 23883 are all-error logs and their exact sent CSVs are absent from V3 export_archive, interface-file, and the bronze inventory. The live evidence view returns zero full-ladder rows for those LogIDs; no success was inferred.
+
 ## 2026-11-30 — W3c split-item positional and timezone-boundary match
 
 Deployed the revised isolated V3-lite matcher and ran it once for 2026 YTD. New T2S owns a complete same-order/period split-item Paid-document set when its sum equals the charge within ฿0.01; the date rule now accepts charge date minus one day and flags DATE_TZ_BOUNDARY. Supplied regressions pass, charge/amount conservation and DocEntry uniqueness pass, and masked periods fell from 18,795 to 2,380. Ambiguous multi-charge-period rate is 6.3972%, so nightly wiring remains blocked; AT8 Finance/SAP hand-check remains pending.

@@ -85,12 +85,23 @@ def _xlsx_rows(path: Path) -> list[list[str]]:
         for row in root.findall(".//m:sheetData/m:row", NS):
             cells: list[str] = []
             for cell in row.findall("m:c", NS):
+                reference = cell.attrib.get("r", "")
+                letters = re.match(r"([A-Z]+)", reference.upper())
+                if letters:
+                    column = 0
+                    for letter in letters.group(1):
+                        column = column * 26 + ord(letter) - ord("A") + 1
+                    column -= 1
+                else:
+                    column = len(cells)
+                while len(cells) <= column:
+                    cells.append("")
                 value = cell.findtext("m:v", default="", namespaces=NS)
                 if cell.attrib.get("t") == "s" and value:
                     value = shared[int(value)]
                 elif cell.attrib.get("t") == "inlineStr":
                     value = "".join(t.text or "" for t in cell.findall(".//m:t", NS))
-                cells.append(value.strip())
+                cells[column] = value.strip()
             rows.append(cells)
         return rows
 

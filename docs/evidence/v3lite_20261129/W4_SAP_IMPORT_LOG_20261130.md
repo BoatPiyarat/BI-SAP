@@ -1,24 +1,24 @@
-# W4 SAP import-result ingestion evidence — 2026-11-30
+# W4b real SAP import-log ingestion evidence
 
-## Built and verified
+Execution date: 2026-11-30 ICT.
 
-- Standard-library parser handles labelled TXT headers, `Row#...OrderId:` detail lines, and XLSX
-  (ZIP/XML, shared and inline strings). Two customer-free synthetic tests pass.
-- Loader reads one dated `gs://rcb-bronze-zone/SAP/import_logs/<yyyy-mm-dd>/` prefix, pairs
-  attachments by LogID, creates one-hour staging tables, and MERGEs the existing DDL 064 header
-  table by LogID and detail table by `(LogID, detail_seq)` through `bq_safe_query.sh`.
-- Existing tables are reused because they already hold CompanyDB, import type, filename, status,
-  JE/reconciliation references, GCS attachment URIs, OrderItem, Period, and restricted raw message.
-- New `vw_interface_row_evidence` deployed with job
-  `bqjob_r45380a06aad53846_000001a2294081be_1` after a 0-byte dry-run. `bq show` at
-  2026-11-30 04:40 ICT confirmed all four boolean columns and the W5 JE-link fields.
-- Apps Script and mailbox-owner setup instructions are source only. No Apps Script deployment,
-  trigger, Gmail authorization, scheduler, or IAM change was made.
+- Copied, without moving, seven supplied attachments from the _fixtures_pending prefix to
+  gs://rcb-bronze-zone/SAP/import_logs/2026-11-30/. parsed.json was excluded.
+- Parsed LogIDs 23847, 23850, 23851, 23883, and 23884. Raw TXT/XLSX content and customer names
+  were not committed.
+- Fixed Windows CLI resolution, explicit staging schemas, numeric LogID casting, sparse XLSX cell
+  positioning, and TXT/XLSX pairing by filename stem.
+- Local parser suite: 3/3 PASS.
+- Fully corrected loader executed twice. Durable population remained 5 headers and 413 details,
+  proving idempotency on LogID and (LogID, detail_seq). Replay merge job:
+  bqjob_r679b1fbf551472df_000001a229632ab2_1.
+- LogID 23883: 213 details, zero null Periods, 212 distinct (OrderItem, Period) error keys.
+- LogID 23850 has no XLSX attachment; its TXT contains 95 errors across 12 OrderItems and no Period
+  value, so its 95 durable details correctly retain NULL Period.
 
-## Pending real input
-
-Read-only `gsutil ls` at approximately 2026-11-30 04:34 ICT found no objects at either
-`SAP/import_logs/_fixtures_pending/` or `SAP/import_logs/2026-11-30/`. Therefore LogIDs
-23850/23851/23883/23884 were not parsed, the loader was not run against real attachments, and no
-real row can yet demonstrate SENT / RECEIVED / ROW_PASSED / POSTED end to end. This is
-`PENDING_INPUT`, not a PASS. Raw attachments must remain in GCS and must never be committed.
+Four-level acceptance is not claimable from these supplied files. Both 23850 and 23883 are error
+logs whose row populations are rejected, neither exact sent CSV exists in V3 export_archive, the
+production interface bucket, or the bronze bucket inventory, and the live view returns zero rows
+with SENT+RECEIVED+ROW_PASSED+POSTED for those LogIDs. This is evidence absence, not a parser
+failure; no successful level was inferred or fabricated. Verification job:
+bqjob_r3a6abb80690865bc_000001a229637e98_1 (307,916,422-byte dry-run estimate).

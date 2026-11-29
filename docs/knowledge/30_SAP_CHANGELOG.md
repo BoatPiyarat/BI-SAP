@@ -1,3 +1,10 @@
+## 2026-11-30 — W4b real import-log ingestion
+
+- Copied seven supplied raw attachments to the dated GCS prefix without moving them or committing raw content.
+- Fixed sparse XLSX parsing, real TXT/XLSX pairing, Windows CLI resolution, staging schemas, and LogID casts.
+- Loaded twice with stable 5-header / 413-detail counts.
+- Recorded the honest full-ladder blocker: 23850/23883 are all-error logs and have no archived sent CSV source.
+
 ## 2026-11-30 — W3c charge/SAP matcher false-positive fix
 
 - Added T2S split-item positional matching and the ICT minus-one-day boundary flag.

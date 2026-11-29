@@ -1227,12 +1227,14 @@ Owner: Boat / Finance, relayed through Claude Code. Before W3 matching semantics
 
 ## 2026-11-30 — W4 import-log backfill and mailbox forwarder
 
-Owner: Boat / Claude Code. Place the raw TXT/XLSX attachments for LogIDs 23850, 23851, 23883,
-and 23884 under `gs://rcb-bronze-zone/SAP/import_logs/_fixtures_pending/` (never Git), then move or
-copy them into the correct dated prefix for the loader. Boat must also approve the mailbox
-identity, GCS object-create permission, and recurring cadence before installing the source-only
-Apps Script in `docs/runbooks/V3LITE_SAP_IMPORT_LOG_FORWARDER.md`. Until the attachments exist,
-real-log parser tests, loader replay proof, and one real four-level evidence row are PENDING_INPUT.
+Owner: Boat / Claude Code. RESOLVED for raw attachments and one-time load: the supplied files were
+copied to the 2026-11-30 dated prefix and loaded idempotently (5 headers / 413 details). Remaining
+input: provide an exact archived sent CSV plus a successful or partially successful import log for
+a row that later has mirror + JE evidence. LogIDs 23850 and 23883 are all-error logs, their exact
+sent CSVs are absent from all checked archives, and therefore they cannot prove
+SENT+RECEIVED+ROW_PASSED+POSTED. Boat must also approve the mailbox identity, GCS object-create
+permission, and recurring cadence before installing the source-only Apps Script in
+docs/runbooks/V3LITE_SAP_IMPORT_LOG_FORWARDER.md.
 
 ## 2026-11-30 — duplicate Paid SAP documents
 
