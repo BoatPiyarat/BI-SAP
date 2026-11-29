@@ -1,0 +1,154 @@
+<html><head><meta charset="utf-8"><title>SAP V3 Review — จุดอ่อน, งานค้าง และข้อเสนอ (2026-11-29)</title>
+<style>body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.45}h1{font-size:18pt}h2{font-size:14pt;margin-top:18pt}h3{font-size:12pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px;vertical-align:top}th{background:#eee}</style></head><body>
+<h1>SAP V3 Review: จุดอ่อน, งานค้าง และข้อเสนอ</h1>
+<p><b>วันที่:</b> 2026-11-29 &nbsp;|&nbsp; <b>สำหรับ:</b> Boat (ใช้ตัดสินใจว่าจะทำ V3 ต่อหรือเริ่มใหม่) &nbsp;|&nbsp; <b>จัดทำโดย:</b> Claude Code<br>
+<b>ขอบเขต:</b> ตรวจแบบ read-only จาก repo <code>codex_bootstrap</code> (docs, sql/ddl) ร่วมกับสถานะ production ของ BigQuery, Cloud Scheduler, Workflows, DTS และ GCS ที่ตรวจในวันนี้ ไม่ได้แก้ code, ข้อมูล หรือ production</p>
+
+<h2>สรุปสั้น</h2>
+<ul>
+<li><b>V3 ยังไม่เคยส่งไฟล์เข้า SAP จริงเลย</b> ตั้งแต่ 2026-08-29 Legacy V2 (Cloud Functions <code>sap-order-payment*</code> รอบ 01:30 ICT) เป็นตัวส่งไฟล์จริงเพียงตัวเดียว และ fix ทุกตัวหลังจากนั้นลงที่ V2</li>
+<li><b>Nightly chain ของ V3 ล้มทุกคืนมา 90 วันแล้ว (ตั้งแต่ 2026-09-01)</b> โดยไม่มีใครเห็น ทั้งที่ dead-man's switch ยังรายงานว่าผ่าน</li>
+<li>ยังไม่มี flow ไหนพร้อม release เลย (0 จาก 9 flow) แม้ผ่านมา 4 เดือน และ logic ของ V3 ตามหลัง V2 อยู่ 3 เดือน</li>
+<li><b>ข้อเสนอ:</b> เก็บฐาน staging/mirror ของ V3 ไว้ ทิ้ง control plane ทั้งหมด แล้วสร้างต่อจาก V2 views ที่รันจริงอยู่ เพิ่ม reconciliation, การดึงผล import และ JE extract แล้วค่อย ๆ แทน V2 ทีละ flow</li>
+</ul>
+
+<h2>Result 1: จุดอ่อนของ V3</h2>
+<h3>A. จากหลักฐาน production (ตรวจ 2026-11-29)</h3>
+<ol>
+<li><b>V3 ไม่ได้ทำงานมา 90 วัน และไม่มีใครรู้</b>
+<ul>
+<li>DTS <code>sap_state_and_recon_refresh</code> FAILED ทุกคืนตั้งแต่ 2026-09-01 ด้วย error <code>RULE-09 requires exactly one active period in sap_period_lock</code> (ที่ <code>sp_refresh_expected_state:21</code>)</li>
+<li>สาเหตุ: <code>sap_period_lock</code> มีงวดที่ active อยู่ 2 งวด (2026-07 และ 2026-08) เพราะไม่มีใครปิดงวด ส.ค.</li>
+<li>ผลคือ <code>expected_state</code>, <code>delta_export</code> และ <code>sap_validation_error</code> ไม่ได้อัปเดตตั้งแต่ 2026-08-31</li>
+<li><b>ข้อบกพร่องของ design:</b> ขั้นปิดงวดเป็นงานที่คนต้องทำเอง แต่ไปผูกเป็น ASSERT ใน chain รายวัน พอขั้นนี้ล้ม ขั้นอื่นที่ไม่เกี่ยวกันก็หยุดตามไปด้วย</li>
+</ul></li>
+<li><b>ระบบเตือนใช้งานไม่ได้</b>
+<ul>
+<li>อีเมลแจ้ง failure ส่งออกทุกคืน แต่ไม่มีใครตาม</li>
+<li><code>sap_interface_daily_status_alert</code> เองก็ FAILED ทุกคืน</li>
+<li><code>vw_dead_mans_switch</code> ตรวจแค่ <code>MAX(U_BatchRunDate)</code> ของ <code>SAP_LIVE</code> จึงรายงานว่าผ่าน ทั้งที่ V3 chain ตายอยู่</li>
+</ul></li>
+<li><b>Reconciliation กลบยอดเงิน</b>
+<ul>
+<li><code>sp_recon_all_charges</code> สรุปที่ grain (order_item, งวด) และถือว่า IN_SAP ทันทีที่มี invoice อย่างน้อย 1 ใบ ทำให้ charge ที่สองในงวดเดียวกันหายไปจากรายงาน</li>
+<li>ตัวอย่าง: L80967351-1 มี 2 charge (฿22,170 และ ฿4,776) แต่ SAP มีเอกสารใบเดียว (DocEntry 2553224 ยอด ฿22,170) ขณะที่ recon รายงานว่าอยู่ใน SAP ครบ ฿26,946</li>
+<li>ขนาดเบื้องต้น (ยังไม่ยืนยัน): 119 งวดที่ SAP มี invoice น้อยกว่าจำนวน charge ในจำนวนนี้ 111 งวดมีส่วนต่างเกิน ฿10 รวมประมาณ ฿732,449</li>
+</ul></li>
+<li><b>ไม่มีหลักฐานผลจาก SAP ระดับแถว</b>
+<ul>
+<li>ตาราง import result ของ V3 (<code>sap_import_result_header_v3</code>, <code>sap_import_error_detail_v3</code>, <code>sap_file_pickup_v3</code>) มี 0 แถว log การ import มีอยู่แค่ใน Gmail</li>
+<li>ตรวจ bronze file วันนี้ 3,977 แถว คอลัมน์ <code>U_JETransId</code> ใน <code>@INSURANCE</code> ว่างทุกแถว</li>
+<li><code>sap-extract-job</code> ดึงแค่ <code>@INSURANCE</code> ไม่ได้ดึง <code>OJDT</code>/<code>JDT1</code></li>
+<li>ดังนั้นตอนนี้พิสูจน์ "ลงบัญชีแล้ว" จนถึงระดับ JE ไม่ได้ ต้อง query SAP ตรงผ่าน WireGuard ด้วย script adhoc</li>
+</ul></li>
+</ol>
+<h3>B. Design / architecture</h3>
+<ol start="5">
+<li><b>หนักเกินคุณค่าที่ได้</b>
+<ul>
+<li>dataset <code>sap_integration_v3</code> มี 229 objects ในจำนวนนี้เป็น <code>diag_*</code> 69 ตัว และ <code>v3_*</code> 89 ตัว มี DDL 104 ไฟล์</li>
+<li>hold แทบทุกรายการ: cancel ownership 65,059, creditshell dependency 34,567, change-order cancel 27,878, EDC 5,067</li>
+<li>ผ่านมา 4 เดือน มี flow พร้อม release 0 จาก 9</li>
+</ul></li>
+<li><b>Control plane ยังมีช่องโหว่</b>
+<ul>
+<li>มี Workflow global อยู่ตัวเดียว (<code>v3-nightly-orchestrator</code> rev 000011-291) จึงแยก scheduler ราย flow ไม่ได้</li>
+<li>DDL 098 ไม่มี abort transition สำหรับกรณี <code>PRESTATE_CAPTURED</code></li>
+<li>ledger ของ DDL 102 ติดตั้งแล้วแต่ยังไม่เคย rehearse (ตารางว่าง)</li>
+<li>lifecycle adapter มีแค่ 2 จาก 9 flow</li>
+</ul></li>
+<li><b>Logic ตามหลัง production</b>
+<ul>
+<li>V3 แยกออกจาก V2 ช่วงปลาย ส.ค. หลังจากนั้น fix ทุกตัวลงที่ V2 เท่านั้น เช่น PolicyNo ยาวเกิน 50 ตัวอักษร, การ dedup CreditShell routing (RCL 08 vs RCB 04), PaymentDate ในงวดที่ปิดแล้ว, InsurerCode รูปแบบ MTI-17, สถานะใน <code>@TMPINSURANCE</code>, Credit Shell Expected = 0 และ InsuranceProduct ที่ SAP auto-insert</li>
+<li>V3 ไม่รู้จักปัญหาเหล่านี้เลย</li>
+</ul></li>
+<li><b>V2 กับ V3 ผูกกันอยู่:</b> guard ตัวหนึ่งของ V2 อ่าน mirror <code>stg_sap_state</code> ของ V3 พอ mirror ค้าง V2 ก็พังตาม (กรณี duplicates วันที่ 10-28/29)</li>
+<li><b>Gate ต้องรอการตัดสินใจที่ไม่มีเจ้าของ</b>
+<ul>
+<li>ค่า Unit 2 thresholds รอตัวเลขมาตั้งแต่ 08-27</li>
+<li>การ review Class-A ของเอกสาร cutover ไม่ได้รันเพราะ credits หมด สถานะจึงยังเป็น BLOCKED</li>
+<li>ทุก step ต้องขออนุมัติแยกกัน ถ้าไม่มีใครตอบงานก็หยุดนิ่ง</li>
+</ul></li>
+</ol>
+
+<h2>Result 2: งานของ V3 ที่ยังไม่ได้ทำ</h2>
+<h3>A. ต้องทำก่อน V3 จะรันได้อีกครั้ง</h3>
+<ol>
+<li>แก้ period lock: ปิดงวด ส.ค. แล้วเลื่อน lock มาถึงงวดปัจจุบัน (เป็น production write ต้องได้อนุมัติก่อน)</li>
+<li>ได้ค่า Unit 2 thresholds 6 ค่าพร้อมที่มา และได้อนุมัติ rebaseline/bridge ต่อจาก V5 hold</li>
+<li>รัน Units 1–5 ใหม่แบบ delivery=false แล้วรัน nine-flow audit ใหม่</li>
+<li>port fix ของ V2 ทั้งหมดตั้งแต่ 08-29 เข้า V3 (ข้อ B7)</li>
+<li>แก้ reconciliation ให้จับคู่ราย charge (PR-1 ตาม brief วันที่ 2026-11-28)</li>
+</ol>
+<h3>B. ต้องทำก่อน cutover</h3>
+<ol start="6">
+<li>review เอกสาร cutover ซึ่งยัง BLOCKED อยู่</li>
+<li>rehearse DDL 102 และสร้าง abort transition ให้ DDL 098</li>
+<li>บันทึก prestate ของ scheduler ทั้งสองตัว</li>
+<li>เชื่อม <code>sp_check_column_contract</code> เข้า chain</li>
+<li>ซ้อม Apps Script (owner ของ Unit 6 ยังไม่ชัด)</li>
+<li>ขออนุมัติเขียน GCS แล้วรัน bounded <code>delivery_enabled=true</code> หนึ่งรอบ</li>
+</ol>
+<h3>C. งานราย flow</h3>
+<table><tr><th>Flow</th><th>สิ่งที่ยังติด</th></tr>
+<tr><td>Ordinary onetime create</td><td>Unit 2 thresholds และ fresh ready run (มี adapter แล้ว)</td></tr>
+<tr><td>RCL later-period new payment</td><td>Unit 2 thresholds และ fresh ready run (มี adapter แล้ว)</td></tr>
+<tr><td>RCL first-period create</td><td>อนุมัติ InvoiceNo mapping แล้วต่อด้วย snapshot / identity / adapter</td></tr>
+<tr><td>EDC onetime</td><td>อนุมัติ payment-channel mapping (non-KBANK)</td></tr>
+<tr><td>RCL CMI</td><td>อนุมัติ CMI payment mapping</td></tr>
+<tr><td>Plain cancel</td><td>FA อนุมัติ batch</td></tr>
+<tr><td>Change-order cancel</td><td>FA อนุมัติ และ Aware ตอบเรื่อง supersession</td></tr>
+<tr><td>Credit-shell replacement</td><td>item map, cancel ACK, payload, adapter</td></tr>
+<tr><td>Payment adjustment</td><td>correction intent และอนุมัติ release</td></tr></table>
+<h3>D. Post-import / evidence (สร้างแล้วแต่ยังไม่ได้เปิดใช้)</h3>
+<ul>
+<li>dispatcher, watchdog และ outbox ยัง inert เพราะรอ IT ให้สิทธิ์ <code>run.invoker</code></li>
+<li>ยังไม่มีการดึงผล import ของ SAP เข้าระบบ</li>
+<li>ยังไม่มี JE extract</li>
+<li>widget <code>vw_dash_extract_scheduler_health</code> ยังไม่ได้ deploy</li>
+</ul>
+<h3>E. คำถามธุรกิจที่ค้างมาหลายเดือน (ติดเหมือนกันไม่ว่าจะทำ V3 ต่อหรือเริ่มใหม่)</h3>
+<ul>
+<li>AR 1134-01 vs 1135-01 misposting: 142 order ประมาณ ฿1.6M (fix verify แล้วแต่ยังไม่ deploy)</li>
+<li>Duplicate QR installments ประมาณ ฿1.08M</li>
+<li>Aware: insurer code 30/46/48/49 ประมาณ ฿2.26M, กรณีเอกสารขัดกันจะยึดใบไหน, supersession และ naming</li>
+<li>FA อนุมัติ change-order cancel batch 9,625 รายการ</li>
+<li>Finance: นโยบาย period cutoff, ActualReceived ของ MS-01 และ residual charge-recovery 136 รายการ</li>
+</ul>
+
+<h2>ข้อเสนอ: ทำต่อ หรือเริ่มใหม่</h2>
+<table><tr><th>ทางเลือก</th><th>ข้อดี</th><th>ข้อเสีย</th></tr>
+<tr><td>1. ทำ V3 ต่อตามแผนเดิม</td><td>ใช้งานที่ลงทุนไปแล้วต่อได้</td><td>ต้อง port fix ของ V2 ย้อนหลัง 3 เดือน เคลียร์ threshold gate และขออนุมัติอีก 9 ชุด กว่าจะถึงจุดเริ่ม ระหว่างนั้น production ก็ยังรันบน V2</td></tr>
+<tr><td>2. เริ่มใหม่ทั้งหมด</td><td>ได้ design ที่สะอาด</td><td>ทิ้ง staging/mirror ที่ใช้งานได้จริงไปด้วย และยังต้องเจอคำถามธุรกิจชุดเดิม (E) อยู่ดี</td></tr>
+<tr><td><b>3. (แนะนำ) เก็บฐาน V3 ทิ้ง control plane แล้วต่อยอดจาก V2</b></td><td>ได้ทั้งความรู้จาก production และฐานข้อมูลที่ใช้ได้ ส่งงานเป็นชิ้นเล็ก ๆ ได้เร็ว</td><td>ต้องตัดสินใจ freeze งานที่ทำไปแล้วส่วนหนึ่ง</td></tr></table>
+<h3>รายละเอียดทางเลือกที่ 3</h3>
+<ul>
+<li><b>เก็บไว้:</b> <code>stg_order_dim</code>, <code>stg_payment_events</code>, <code>stg_schedule</code>, <code>sap_mirror_doc</code>/<code>sap_mirror_state</code> (ทั้งหมดรันได้ทุกคืน), <code>sap_column_contract</code> (56 คอลัมน์) และหลักการหลักฐาน 4 ระดับ (ส่งไฟล์แล้ว / SAP รับไฟล์แล้ว / รายการผ่าน / ลงบัญชีแล้ว)</li>
+<li><b>Freeze หรือทิ้ง:</b> Units 2–5 และ magnitude thresholds, activation ledger ของ nine-flow (DDL 098/102), post-import dispatcher stack และตาราง <code>diag_*</code> 69 ตัว</li>
+<li><b>ลำดับงานใหม่ (เริ่มจาก V2 views):</b>
+<ol>
+<li>Reconciliation ราย charge (PR-1, read-only)</li>
+<li>ดึงผล import ของ SAP จากอีเมลหรือ TXT เข้าตาราง</li>
+<li>JE extract (<code>OJDT</code>/<code>JDT1</code>) ใน <code>sap-extract-job</code></li>
+<li>Alert ที่ตรวจว่า chain ทำงานจริง (แทน dead-man's switch ตัวเดิม)</li>
+<li>แทน V2 ทีละ flow โดยเริ่มจาก flow ที่ไม่มีคำถามธุรกิจค้าง (onetime create, RCL later payment)</li>
+</ol></li>
+</ul>
+<h3>ต้องตัดสินใจทันที ไม่ว่าจะเลือกทางไหน</h3>
+<ul>
+<li>ถ้าจะทำ V3 ต่อ: แก้ period lock</li>
+<li>ถ้าจะพัก V3: ปิด DTS <code>sap_state_and_recon_refresh</code> และ <code>sap_interface_daily_status_alert</code> เพื่อหยุด false alarm ทุกคืน</li>
+<li>ทั้งสองทางเป็นการแก้ production ต้องได้อนุมัติก่อน ซึ่งยังไม่ได้ทำ</li>
+</ul>
+
+<h2>หลักฐานที่ใช้ (ตรวจแบบ read-only วันที่ 2026-11-29)</h2>
+<ul>
+<li><b>Cloud Scheduler:</b> <code>sap-order-payment</code> และ <code>sap-order-payment-non-motor</code> ENABLED (01:30), <code>sap-extract-schedule</code> ENABLED (20:30), <code>v3-nightly-orchestrator</code> PAUSED, <code>sap-post-import-watchdog</code> PAUSED</li>
+<li><b>DTS:</b> <code>sap_state_and_recon_refresh</code> FAILED ทุกคืน (run ล่าสุด 2026-11-29 14:00 UTC), <code>sap_interface_daily_status_alert</code> FAILED, <code>sap_dead_mans_switch</code> SUCCEEDED</li>
+<li><b>BQ JOBS:</b> error RULE-09 เริ่มครั้งแรกวันที่ 2026-09-01 ส่วนวันที่ 08-25 ถึง 08-31 ไม่มี error</li>
+<li><b><code>pipeline_run_log</code>:</b> run ล่าสุดของ orchestrator คือ 2026-08-28 (<code>UNITS_2_5_ARCHIVE_FAILED</code>)</li>
+<li><b>Bronze:</b> <code>gs://rcb-bronze-zone/SAP/production_database/Results2026_11_29_*.json</code> ให้ <code>U_JETransId</code> ว่างทั้ง 3,977 แถว</li>
+<li><b>Repo docs:</b> <code>AS_BUILT_V3.md</code>, <code>V3_PRODUCTION_CUTOVER_AND_SPLIT_ACTIVATION.md</code>, <code>V3_FLOW_LIFECYCLE_ADAPTER_MATRIX.md</code>, <code>INPUTS_NEEDED.md</code>, <code>20_SAP_PROGRESS.md</code>, <code>30_SAP_CHANGELOG.md</code></li>
+</ul>
+<p><b>ข้อจำกัด:</b> ยังไม่ได้ query SAP ตรง เพราะ WireGuard ยังไม่ต่อและยังไม่ได้ตั้ง credential ใน session นี้ เลข ฿ ในเอกสารนี้เป็นตัวเลขเบื้องต้น ต้องยืนยันก่อนนำไปใช้</p>
+</body></html>
