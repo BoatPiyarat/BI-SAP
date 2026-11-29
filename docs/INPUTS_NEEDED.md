@@ -1233,3 +1233,11 @@ copy them into the correct dated prefix for the loader. Boat must also approve t
 identity, GCS object-create permission, and recurring cadence before installing the source-only
 Apps Script in `docs/runbooks/V3LITE_SAP_IMPORT_LOG_FORWARDER.md`. Until the attachments exist,
 real-log parser tests, loader replay proof, and one real four-level evidence row are PENDING_INPUT.
+
+## 2026-11-30 — duplicate Paid SAP documents
+
+Owner: Boat / Finance / SAP. Read-only SAP_LIVE_FULL evidence at 2026-11-30 04:58:40 ICT found
+29 duplicate (U_OrderItem,U_Period,U_InvoiceNo) keys containing 68 Paid documents: 39 excess
+documents and ฿70,321.75 excess duplicate amount (฿140,643.50 gross across the duplicate groups).
+C# reversal-side rows were excluded. Decide the accounting/SAP correction; W3c intentionally does
+not fix these postings. See docs/FINDINGS_SAP_DUPLICATE_PAID_DOCS_20261130.md.

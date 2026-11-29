@@ -53,7 +53,9 @@ CREATE TEMP TABLE _reversals AS SELECT * FROM _sap WHERE STARTS_WITH(transaction
   -- BEGIN SHARED MATCH RULES
   -- T1 prefers normalized invoice key + charge order_item; a charge may own split sibling docs.
   -- Global invoice fallback is allowed only when that normalized key occurs on one SAP order_item.
-  -- T2 excludes every charge/doc with a T1 candidate and requires uniqueness both ways.
+  -- T2S owns a complete same-order/period split-item set whose sum equals the charge.
+  -- T2/T2S accept same-day, ICT-boundary -1 day, or the open-period clamp date.
+  -- T2 excludes every charge/doc with a T1/T2S candidate and requires uniqueness both ways.
   -- Any competed doc or multi-candidate positional charge is AMBIGUOUS with no assignment.
   -- END SHARED MATCH RULES
 

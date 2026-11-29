@@ -1,3 +1,9 @@
+## 2026-11-30 — W3c split-item positional and timezone-boundary match
+
+Deployed the revised isolated V3-lite matcher and ran it once for 2026 YTD. New T2S owns a complete same-order/period split-item Paid-document set when its sum equals the charge within ฿0.01; the date rule now accepts charge date minus one day and flags DATE_TZ_BOUNDARY. Supplied regressions pass, charge/amount conservation and DocEntry uniqueness pass, and masked periods fell from 18,795 to 2,380. Ambiguous multi-charge-period rate is 6.3972%, so nightly wiring remains blocked; AT8 Finance/SAP hand-check remains pending.
+
+A separate read-only finding identified 29 duplicate Paid keys / 39 excess documents / ฿70,321.75 excess duplicate amount in SAP_LIVE_FULL at 2026-11-30 04:58:40 ICT, excluding C# rows. It was documented only and not fixed.
+
 ## 2026-10-02 18:05 ICT — current-month local reconciliation review files
 
 See `docs/tasks/TASK_MONTHEND_RECON_20261002.md`. Latest user rule: current-date BatchRunDate and current-month PaymentDate; strict 2026 payment/cancellation event scope. 2 local review files, 6 items, 32 rows. No upload or production change. Source timestamps and outstanding dispositions are in the local output report.

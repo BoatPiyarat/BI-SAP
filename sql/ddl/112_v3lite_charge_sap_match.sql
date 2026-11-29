@@ -112,7 +112,9 @@ BEGIN
   -- BEGIN SHARED MATCH RULES
   -- T1 prefers normalized invoice key + charge order_item; a charge may own split sibling docs.
   -- Global invoice fallback is allowed only when that normalized key occurs on one SAP order_item.
-  -- T2 excludes every charge/doc with a T1 candidate and requires uniqueness both ways.
+  -- T2S owns a complete same-order/period split-item set whose sum equals the charge.
+  -- T2/T2S accept same-day, ICT-boundary -1 day, or the open-period clamp date.
+  -- T2 excludes every charge/doc with a T1/T2S candidate and requires uniqueness both ways.
   -- Any competed doc or multi-candidate positional charge is AMBIGUOUS with no assignment.
   -- END SHARED MATCH RULES
 
@@ -172,17 +174,17 @@ BEGIN
   LEFT JOIN _t1_ambiguous_charge a USING (charge_id)
   WHERE d.docentry IS NULL AND a.charge_id IS NULL;
 
-  CREATE TEMP TABLE _t2_candidate AS
-  SELECT c.charge_id, p.docentry,
-    p.payment_date != c.charge_date_ict AS cutoff_clamp
+  CREATE TEMP TABLE _t2s_eligible AS
+  SELECT c.charge_id, c.amount_thb, p.docentry, p.order_item, p.actual_received,
+    p.payment_date > c.charge_date_ict AS cutoff_clamp,
+    p.payment_date = DATE_SUB(c.charge_date_ict, INTERVAL 1 DAY) AS date_tz_boundary
   FROM _charges c
   JOIN _paid p
     ON p.base_order = c.order_id
    AND p.order_item IN UNNEST(c.order_items)
    AND p.period = c.period
-   AND ABS(p.actual_received - c.amount_thb) <= 0.01
    AND (
-     p.payment_date = c.charge_date_ict
+     p.payment_date BETWEEN DATE_SUB(c.charge_date_ict, INTERVAL 1 DAY) AND c.charge_date_ict
      OR (
        EXTRACT(DAY FROM p.payment_date) = 1
        AND p.payment_date > c.charge_date_ict
@@ -191,6 +193,58 @@ BEGIN
    )
   WHERE NOT EXISTS (SELECT 1 FROM _t1_candidate x WHERE x.charge_id = c.charge_id)
     AND NOT EXISTS (SELECT 1 FROM _t1_candidate x WHERE x.docentry = p.docentry);
+
+  CREATE TEMP TABLE _t2s_qualifying_charge AS
+  SELECT charge_id
+  FROM _t2s_eligible
+  GROUP BY charge_id, amount_thb
+  HAVING ABS(SUM(actual_received) - amount_thb) <= 0.01
+    AND COUNT(DISTINCT order_item) > 1;
+
+  CREATE TEMP TABLE _t2s_candidate AS
+  SELECT e.charge_id, e.docentry, e.cutoff_clamp, e.date_tz_boundary
+  FROM _t2s_eligible e
+  JOIN _t2s_qualifying_charge q USING (charge_id);
+
+  CREATE TEMP TABLE _t2s_doc_count AS
+  SELECT docentry, COUNT(DISTINCT charge_id) AS n_charges
+  FROM _t2s_candidate GROUP BY docentry;
+
+  CREATE TEMP TABLE _t2s_ambiguous_charge AS
+  SELECT DISTINCT x.charge_id
+  FROM _t2s_candidate x
+  JOIN _t2s_doc_count d USING (docentry)
+  WHERE d.n_charges > 1;
+
+  CREATE TEMP TABLE _t2s_match AS
+  SELECT x.*
+  FROM _t2s_candidate x
+  JOIN _t2s_doc_count d USING (docentry)
+  WHERE d.n_charges = 1
+    AND NOT EXISTS (SELECT 1 FROM _t2s_ambiguous_charge a WHERE a.charge_id = x.charge_id);
+
+  CREATE TEMP TABLE _t2_candidate AS
+  SELECT c.charge_id, p.docentry,
+    p.payment_date > c.charge_date_ict AS cutoff_clamp,
+    p.payment_date = DATE_SUB(c.charge_date_ict, INTERVAL 1 DAY) AS date_tz_boundary
+  FROM _charges c
+  JOIN _paid p
+    ON p.base_order = c.order_id
+   AND p.order_item IN UNNEST(c.order_items)
+   AND p.period = c.period
+   AND ABS(p.actual_received - c.amount_thb) <= 0.01
+   AND (
+     p.payment_date BETWEEN DATE_SUB(c.charge_date_ict, INTERVAL 1 DAY) AND c.charge_date_ict
+     OR (
+       EXTRACT(DAY FROM p.payment_date) = 1
+       AND p.payment_date > c.charge_date_ict
+       AND p.payment_date <= DATE_ADD(c.charge_date_ict, INTERVAL 2 MONTH)
+     )
+   )
+  WHERE NOT EXISTS (SELECT 1 FROM _t1_candidate x WHERE x.charge_id = c.charge_id)
+    AND NOT EXISTS (SELECT 1 FROM _t1_candidate x WHERE x.docentry = p.docentry)
+    AND NOT EXISTS (SELECT 1 FROM _t2s_candidate x WHERE x.charge_id = c.charge_id)
+    AND NOT EXISTS (SELECT 1 FROM _t2s_candidate x WHERE x.docentry = p.docentry);
 
   CREATE TEMP TABLE _t2_charge_count AS
   SELECT charge_id, COUNT(DISTINCT docentry) AS n_docs
@@ -208,16 +262,19 @@ BEGIN
   WHERE cc.n_docs > 1 OR dc.n_charges > 1;
 
   CREATE TEMP TABLE _t2_match AS
-  SELECT x.charge_id, x.docentry, x.cutoff_clamp
+  SELECT x.charge_id, x.docentry, x.cutoff_clamp, x.date_tz_boundary
   FROM _t2_candidate x
   JOIN _t2_charge_count cc USING (charge_id)
   JOIN _t2_doc_count dc USING (docentry)
   WHERE cc.n_docs = 1 AND dc.n_charges = 1;
 
   CREATE TEMP TABLE _matched AS
-  SELECT charge_id, docentry, 'T1' AS match_tier, FALSE AS cutoff_clamp FROM _t1_match
+  SELECT charge_id, docentry, 'T1' AS match_tier, FALSE AS cutoff_clamp,
+    FALSE AS date_tz_boundary FROM _t1_match
   UNION ALL
-  SELECT charge_id, docentry, 'T2', cutoff_clamp FROM _t2_match;
+  SELECT charge_id, docentry, 'T2S', cutoff_clamp, date_tz_boundary FROM _t2s_match
+  UNION ALL
+  SELECT charge_id, docentry, 'T2', cutoff_clamp, date_tz_boundary FROM _t2_match;
 
   ASSERT NOT EXISTS (
     SELECT docentry FROM _matched GROUP BY docentry HAVING COUNT(DISTINCT charge_id) > 1
@@ -233,6 +290,7 @@ BEGIN
     SUM(p.actual_received) AS sap_actual_sum,
     MAX(p.batch_run_date) AS sap_batch_run_date,
     LOGICAL_OR(m.cutoff_clamp) AS cutoff_clamp,
+    LOGICAL_OR(m.date_tz_boundary) AS date_tz_boundary,
     COUNT(DISTINCT p.order_item) > 1 AS split_items,
     LOGICAL_OR(p.base_order != c.order_id) AS cross_order
   FROM _matched m
@@ -254,41 +312,45 @@ BEGIN
   SELECT
     c.charge_id, c.order_id, c.period, c.amount_thb, c.charge_date_ict, c.payment_option,
     CASE
-      WHEN t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL THEN 'AMBIGUOUS'
+      WHEN t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL THEN 'AMBIGUOUS'
       WHEN mr.charge_id IS NULL THEN 'NO_SAP_DOC'
-      WHEN rr.charge_id IS NOT NULL THEN CONCAT(IF(mr.match_tier = 'T1', 'MATCHED_EXACT', 'MATCHED_POSITIONAL'), '_REVERSED')
+      WHEN rr.charge_id IS NOT NULL THEN CONCAT(CASE mr.match_tier WHEN 'T1' THEN 'MATCHED_EXACT' WHEN 'T2S' THEN 'MATCHED_SPLIT_ITEMS_POSITIONAL' ELSE 'MATCHED_POSITIONAL' END, '_REVERSED')
       WHEN mr.match_tier = 'T1' THEN 'MATCHED_EXACT'
+      WHEN mr.match_tier = 'T2S' THEN 'MATCHED_SPLIT_ITEMS_POSITIONAL'
       ELSE 'MATCHED_POSITIONAL'
     END AS match_status,
-    IF(t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL, NULL, mr.match_tier) AS match_tier,
-    CASE WHEN t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL THEN ARRAY<STRING>[] ELSE
+    IF(t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL, NULL, mr.match_tier) AS match_tier,
+    CASE WHEN t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL THEN ARRAY<STRING>[] ELSE
       ARRAY(
         SELECT flag FROM UNNEST([
           IF(mr.split_items, 'SPLIT_ITEMS', NULL),
           IF(mr.cross_order, 'CROSS_ORDER', NULL),
           IF(mr.cutoff_clamp, 'CUTOFF_CLAMP', NULL),
+          IF(mr.date_tz_boundary, 'DATE_TZ_BOUNDARY', NULL),
           IF(mr.match_tier = 'T1' AND ABS(mr.sap_actual_sum - c.amount_thb) > 0.01, 'AMOUNT_MISMATCH', NULL)
         ]) flag WHERE flag IS NOT NULL ORDER BY flag
       ) END AS flags,
-    IF(t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL OR mr.charge_id IS NULL,
+    IF(t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL OR mr.charge_id IS NULL,
       ARRAY<INT64>[], mr.sap_docentries) AS sap_docentries,
-    IF(t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL OR mr.charge_id IS NULL,
+    IF(t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL OR mr.charge_id IS NULL,
       ARRAY<STRING>[], mr.sap_order_items) AS sap_order_items,
-    IF(t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL, NULL, mr.sap_invoice_no) AS sap_invoice_no,
-    IF(t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL, NULL, mr.sap_actual_sum) AS sap_actual_sum,
-    IF(t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL, NULL, mr.sap_batch_run_date) AS sap_batch_run_date,
-    IF(t1a.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL OR rr.charge_id IS NULL,
+    IF(t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL, NULL, mr.sap_invoice_no) AS sap_invoice_no,
+    IF(t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL, NULL, mr.sap_actual_sum) AS sap_actual_sum,
+    IF(t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL, NULL, mr.sap_batch_run_date) AS sap_batch_run_date,
+    IF(t1a.charge_id IS NOT NULL OR t2sa.charge_id IS NOT NULL OR t2a.charge_id IS NOT NULL OR rr.charge_id IS NULL,
       ARRAY<INT64>[], rr.reversal_docentries) AS reversal_docentries,
     CASE
       WHEN t1a.charge_id IS NOT NULL THEN 'MULTIPLE_CHARGES_COMPETE_FOR_EXACT_DOC'
+      WHEN t2sa.charge_id IS NOT NULL THEN 'MULTIPLE_CHARGES_COMPETE_FOR_SPLIT_SET'
       WHEN t2a.charge_id IS NOT NULL THEN 'POSITIONAL_PAIR_NOT_UNIQUE_BOTH_DIRECTIONS'
       ELSE NULL
     END AS ambiguity_reason,
-    IF(mr.charge_id IS NOT NULL AND t1a.charge_id IS NULL AND t2a.charge_id IS NULL,
+    IF(mr.charge_id IS NOT NULL AND t1a.charge_id IS NULL AND t2sa.charge_id IS NULL AND t2a.charge_id IS NULL,
       'POSTED_MIRROR', NULL) AS evidence_level,
     v_snapshot_ts AS source_snapshot_ts
   FROM _charges c
   LEFT JOIN _t1_ambiguous_charge t1a USING (charge_id)
+  LEFT JOIN _t2s_ambiguous_charge t2sa USING (charge_id)
   LEFT JOIN _t2_ambiguous_charge t2a USING (charge_id)
   LEFT JOIN _matched_rollup mr USING (charge_id)
   LEFT JOIN _reversal_rollup rr USING (charge_id);

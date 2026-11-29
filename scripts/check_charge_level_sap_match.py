@@ -7,9 +7,11 @@ ROOT = Path(__file__).parents[1]
 DDL = ROOT / "sql" / "ddl" / "112_v3lite_charge_sap_match.sql"
 REPORT = ROOT / "sql" / "operator" / "20261129_report_charge_level_sap_match.sql"
 FIXTURE = ROOT / "sql" / "operator" / "20261129_verify_charge_level_sap_match_fixture.sql"
+W3C_FIXTURE = ROOT / "sql" / "operator" / "20261130_verify_charge_level_sap_match_w3c_fixture.sql"
 ddl = DDL.read_text(encoding="utf-8")
 report = REPORT.read_text(encoding="utf-8")
 fixture = FIXTURE.read_text(encoding="utf-8")
+w3c_fixture = W3C_FIXTURE.read_text(encoding="utf-8")
 
 def shared_rules(text: str) -> str:
     begin = text.index("-- BEGIN SHARED MATCH RULES")
@@ -34,7 +36,13 @@ for required in ("FX1", "FX2", "FX3", "FX4", "FX5", "FX6", "FX7", "FX8", "FX9", 
         raise SystemExit(f"RED: fixture marker missing: {required}")
 if any(real_id in fixture for real_id in ("L80967351", "L81246044", "2553224", "2622931")):
     raise SystemExit("RED: fixture contains a real regression identifier")
-matched_at = ddl.index("CREATE TEMP TABLE _matched AS")
-if re.search(r"GROUP\s+BY\s+[^;]*\b(?:order_item|period)\b", ddl[:matched_at], re.IGNORECASE):
-    raise SystemExit("RED: order_item/period aggregation occurs before _matched")
-print("PASS: W3 read-only report, canonical SAP source, write scope, and FX1-FX10 guards")
+t2s_at = ddl.index("CREATE TEMP TABLE _t2s_eligible AS")
+if re.search(r"GROUP\s+BY\s+[^;]*\b(?:order_item|period)\b", ddl[:t2s_at], re.IGNORECASE):
+    raise SystemExit("RED: order_item/period aggregation occurs before T2S set construction")
+for required in ("MATCHED_SPLIT_ITEMS_POSITIONAL", "DATE_TZ_BOUNDARY", "_t2s_candidate"):
+    if required not in ddl:
+        raise SystemExit(f"RED: W3c matcher token missing: {required}")
+for required in ("FXSPLIT", "FXTZ", "FXDUP"):
+    if required not in w3c_fixture:
+        raise SystemExit(f"RED: W3c fixture missing: {required}")
+print("PASS: W3 read-only report, canonical SAP source, write scope, FX1-FX10 and W3c guards")

@@ -1,3 +1,10 @@
+## 2026-11-30 — W3c charge/SAP matcher false-positive fix
+
+- Added T2S split-item positional matching and the ICT minus-one-day boundary flag.
+- Live build conserved 352,033 charges and ฿1,855,122,021.79 with zero multiply-owned Paid DocEntries.
+- Masked periods fell 18,795→2,380; ambiguity remains 6.3972%, so no nightly wiring.
+- Recorded, but did not fix, 29 duplicate Paid SAP keys with ฿70,321.75 excess duplicate amount.
+
 ## 2026-11-30 — V3-lite W4 SAP import-result ingestion
 
 - Added standard-library TXT/XLSX parser tests and an idempotent dated-prefix GCS loader that
