@@ -6,3 +6,5 @@
 - W5 recurring automation: approve the Scheduler identity/timing and a least-privilege recurring
   BigQuery load path described in `docs/deploy/2026-11-29_v3lite_sap_ledger_schedule.md`. No
   scheduler or IAM change has been made.
+- W6 chain-health schedule: approve the 21:30 ICT BQDTS config plus a failure-delivery path proven to reach piyaratt@rabbit.co.th, with the IAM/config choice in `docs/deploy/2026-11-30_v3lite_chain_health_and_match_wiring.md`; no scheduler, Monitoring resource, or IAM change has been made.
+- W3 nightly-chain wiring (independent): decide whether to keep blocked or explicitly accept 6.3972% ambiguity versus the 5% stop ratio and pending AT8 review before any `sp_build_charge_sap_match` chain replacement is prepared; no nightly object has been changed.

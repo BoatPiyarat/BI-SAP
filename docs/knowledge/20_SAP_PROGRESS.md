@@ -1,3 +1,9 @@
+## 2026-11-30 — V3-lite W6 chain-health checker built; full current PASS pending
+
+Deployed new `sap_integration_v3.sp_check_v3_chain_health` from DDL 115 after a 0-byte dry-run. The procedure checks the exact retained DTS config, 26-hour freshness of `expected_state` and `sap_mirror_state`, and period-rule coverage now and 72 hours ahead. The verifier dry-run was 8,365,999,090 bytes and remained below the 20 GiB cap.
+
+Real execution fired on the latest DTS job (`scheduled_query_6b0c4172-0000-28ad-87bc-30fd38176750`), whose recorded 2026-11-29 14:00 UTC run failed RULE-09. At 2026-11-30 05:27 ICT, both tables were fresh and both period predicates passed, but the latest DTS was still that failed run; therefore a complete current PASS is honestly pending the scheduled 2026-11-30 21:00 ICT run. No scheduler, IAM, Monitoring resource, or nightly-chain replacement was created.
+
 ## 2026-11-30 — W4b real import-log load
 
 Copied the seven supplied attachments into the 2026-11-30 loader prefix, excluding parsed.json, and loaded LogIDs 23847/23850/23851/23883/23884. Parser/loader fixes cover Windows CLI resolution, exact staging schemas, LogID type stability, sparse XLSX columns, and TXT/XLSX pairing. Two fully corrected loads conserved 5 headers and 413 details.

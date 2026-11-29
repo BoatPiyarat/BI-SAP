@@ -1,3 +1,9 @@
+## 2026-11-30 05:27 ICT — W6 chain-health procedure deployed, automation gated
+
+- Added and deployed new `sp_check_v3_chain_health`; it fails on the exact DTS config's latest error, either retained state table older than 26 hours, or missing period coverage now/72 hours ahead.
+- Recorded the real 2026-11-29 14:00 UTC DTS failure and a current component check: both tables fresh and period coverage valid, while the full checker correctly remains failed until a newer successful DTS run exists.
+- Prepared two independent approvals: a 21:30 ICT health schedule with delivery proven to `piyaratt@rabbit.co.th`, and W3 nightly wiring subject to Boat's decision on 6.3972% ambiguity versus the 5% stop ratio. No scheduler, IAM, Monitoring, or nightly-chain mutation occurred.
+
 ## 2026-11-30 — W4b real import-log ingestion
 
 - Copied seven supplied raw attachments to the dated GCS prefix without moving them or committing raw content.
