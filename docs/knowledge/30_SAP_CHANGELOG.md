@@ -4322,3 +4322,11 @@ Deployed Scenario 1 control definitions only: DDL 104/085/086 jobs
 WITH NOTES/no BLOCK; required raw-row sampling found zero normal clean V5 candidates (0/3 approved
 payment mappings, 0/3 exact invoice-matched payload sources). No approval row, procedure CALL,
 delivery, or Scheduler action. Scenario 1 is not live; Scheduler remains PAUSED.
+## 2026-11-30 — V3-lite W3b item-local charge matcher fix
+
+- Changed only the isolated W3 procedure: T1 now prefers normalized InvoiceNo + order item and
+  falls back to global InvoiceNo only when the normalized key is unique across SAP order items.
+- Added customer-free FX10 for one copied gateway key on two change-order items; FX1–FX10 pass.
+- Live rebuild conserved 352,033 charges and fixed L81246044 while preserving the two-charge
+  L80967351 result. Ambiguity fell from 63.6204% to 6.2214%, still above the 5% stop threshold.
+- No nightly wiring, legacy/GCS/interface/Scheduler/DTS/IAM/SAP mutation, or git push.

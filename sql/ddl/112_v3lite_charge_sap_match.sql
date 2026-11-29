@@ -110,13 +110,15 @@ BEGIN
   SELECT * FROM _sap WHERE transaction_status LIKE 'Cancelled%';
 
   -- BEGIN SHARED MATCH RULES
-  -- T1 is global on non-empty invoice keys; a charge may own split sibling docs.
+  -- T1 prefers normalized invoice key + charge order_item; a charge may own split sibling docs.
+  -- Global invoice fallback is allowed only when that normalized key occurs on one SAP order_item.
   -- T2 excludes every charge/doc with a T1 candidate and requires uniqueness both ways.
   -- Any competed doc or multi-candidate positional charge is AMBIGUOUS with no assignment.
   -- END SHARED MATCH RULES
 
   CREATE TEMP TABLE _charge_keys AS
-  SELECT DISTINCT c.charge_id, invoice_key
+  SELECT DISTINCT c.charge_id, c.order_items,
+    REGEXP_REPLACE(invoice_key, r'^2_', '') AS normalized_invoice_key
   FROM _charges c,
   UNNEST([
     c.third_party_id,
@@ -126,10 +128,31 @@ BEGIN
   ]) invoice_key
   WHERE invoice_key IS NOT NULL AND invoice_key != '';
 
-  CREATE TEMP TABLE _t1_candidate AS
+  CREATE TEMP TABLE _paid_invoice_item_count AS
+  SELECT REGEXP_REPLACE(invoice_no, r'^2_', '') AS normalized_invoice_key,
+    COUNT(DISTINCT order_item) AS n_order_items
+  FROM _paid
+  WHERE invoice_no IS NOT NULL
+  GROUP BY normalized_invoice_key;
+
+  CREATE TEMP TABLE _t1_local_candidate AS
   SELECT k.charge_id, p.docentry
   FROM _charge_keys k
-  JOIN _paid p ON p.invoice_no = k.invoice_key;
+  JOIN _paid p
+    ON REGEXP_REPLACE(p.invoice_no, r'^2_', '') = k.normalized_invoice_key
+   AND p.order_item IN UNNEST(k.order_items);
+
+  CREATE TEMP TABLE _t1_candidate AS
+  SELECT charge_id, docentry FROM _t1_local_candidate
+  UNION ALL
+  SELECT k.charge_id, p.docentry
+  FROM _charge_keys k
+  JOIN _paid p ON REGEXP_REPLACE(p.invoice_no, r'^2_', '') = k.normalized_invoice_key
+  JOIN _paid_invoice_item_count u
+    ON u.normalized_invoice_key = k.normalized_invoice_key AND u.n_order_items = 1
+  WHERE NOT EXISTS (
+    SELECT 1 FROM _t1_local_candidate l WHERE l.charge_id = k.charge_id
+  );
 
   CREATE TEMP TABLE _t1_competed_doc AS
   SELECT docentry

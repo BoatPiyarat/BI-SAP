@@ -1,7 +1,7 @@
 -- READ ONLY with session-local TEMP tables. All identifiers and amounts are invented.
--- FX1..FX9 exercise regression shape, split, ambiguity, reversal, cutoff clamp,
--- legacy prefix, cross-order carry, NULL-safety, and keyed positive control.
--- Cases: FX1 FX2 FX3 FX4 FX5 FX6 FX7 FX8 FX9.
+-- FX1..FX10 exercise regression shape, split, ambiguity, reversal, cutoff clamp,
+-- legacy prefix, cross-order carry, NULL-safety, keyed positive control, and change-order key reuse.
+-- Cases: FX1 FX2 FX3 FX4 FX5 FX6 FX7 FX8 FX9 FX10.
 
 CREATE TEMP TABLE _charges (
   charge_id STRING, order_id STRING, period INT64, amount_thb NUMERIC,
@@ -21,7 +21,9 @@ INSERT INTO _charges VALUES
   ('C10','FXORD7OLD',1,700,DATE '2026-10-07','FULL_PAYMENT','chrg_fx10',['FXORD7OLD-V1']),
   ('C11','FXORD8',1,800,DATE '2026-09-01','FULL_PAYMENT',NULL,['FXORD8-1']),
   ('C12','FXORD9',1,100,DATE '2026-10-09','FULL_PAYMENT','chrg_a',['FXORD9-1']),
-  ('C13','FXORD9',1,100,DATE '2026-10-09','FULL_PAYMENT','chrg_b',['FXORD9-1']);
+  ('C13','FXORD9',1,100,DATE '2026-10-09','FULL_PAYMENT','chrg_b',['FXORD9-1']),
+  ('C14','FXORD10OLD',1,900,DATE '2026-10-10','FULL_PAYMENT','chrg_shared',['FXORD10OLD-1']),
+  ('C15','FXORD10NEW',1,900,DATE '2026-10-11','FULL_PAYMENT','chrg_shared',['FXORD10NEW-1']);
 
 CREATE TEMP TABLE _sap (
   docentry INT64, base_order STRING, order_item STRING, period INT64,
@@ -41,21 +43,41 @@ INSERT INTO _sap VALUES
   (10,'FXORD7NEW','FXORD7NEW-V1',1,'Paid','chrg_fx10',700,DATE '2026-10-07','07102026','FXORD7OLD'),
   (11,'FXORD8','FXORD8-1',1,'Paid',NULL,800,DATE '2026-09-15','15092026',NULL),
   (12,'FXORD9','FXORD9-1',1,'Paid','chrg_a',100,DATE '2026-10-09','09102026',NULL),
-  (13,'FXORD9','FXORD9-1',1,'Paid','chrg_b',100,DATE '2026-10-09','09102026',NULL);
+  (13,'FXORD9','FXORD9-1',1,'Paid','chrg_b',100,DATE '2026-10-09','09102026',NULL),
+  (14,'FXORD10OLD','FXORD10OLD-1',1,'Paid','chrg_shared',900,DATE '2026-10-10','10102026',NULL),
+  (15,'FXORD10NEW','FXORD10NEW-1',1,'Paid','chrg_shared',900,DATE '2026-10-11','11102026','FXORD10OLD');
 
 CREATE TEMP TABLE _paid AS SELECT * FROM _sap WHERE transaction_status='Paid';
 CREATE TEMP TABLE _reversals AS SELECT * FROM _sap WHERE STARTS_WITH(transaction_status,'Cancelled');
 
   -- BEGIN SHARED MATCH RULES
-  -- T1 is global on non-empty invoice keys; a charge may own split sibling docs.
+  -- T1 prefers normalized invoice key + charge order_item; a charge may own split sibling docs.
+  -- Global invoice fallback is allowed only when that normalized key occurs on one SAP order_item.
   -- T2 excludes every charge/doc with a T1 candidate and requires uniqueness both ways.
   -- Any competed doc or multi-candidate positional charge is AMBIGUOUS with no assignment.
   -- END SHARED MATCH RULES
 
+CREATE TEMP TABLE _charge_keys AS
+SELECT DISTINCT c.charge_id,c.order_items,REGEXP_REPLACE(invoice_key,r'^2_','')normalized_invoice_key
+FROM _charges c,UNNEST([c.third_party_id,IF(c.third_party_id IS NULL,NULL,CONCAT('2_',c.third_party_id)),
+ c.charge_id,CONCAT('2_',c.charge_id)])invoice_key
+WHERE invoice_key IS NOT NULL AND invoice_key!='';
+CREATE TEMP TABLE _paid_invoice_item_count AS
+SELECT REGEXP_REPLACE(invoice_no,r'^2_','')normalized_invoice_key,
+ COUNT(DISTINCT order_item)n_order_items FROM _paid
+WHERE invoice_no IS NOT NULL GROUP BY normalized_invoice_key;
+CREATE TEMP TABLE _t1_local_candidate AS
+SELECT k.charge_id,p.docentry FROM _charge_keys k JOIN _paid p
+ON REGEXP_REPLACE(p.invoice_no,r'^2_','')=k.normalized_invoice_key
+AND p.order_item IN UNNEST(k.order_items);
 CREATE TEMP TABLE _t1_candidate AS
-SELECT c.charge_id,p.docentry FROM _charges c JOIN _paid p
-ON p.invoice_no IS NOT NULL AND p.invoice_no IN
- (c.third_party_id,IF(c.third_party_id IS NULL,NULL,CONCAT('2_',c.third_party_id)),c.charge_id,CONCAT('2_',c.charge_id));
+SELECT charge_id,docentry FROM _t1_local_candidate
+UNION ALL
+SELECT k.charge_id,p.docentry FROM _charge_keys k JOIN _paid p
+ON REGEXP_REPLACE(p.invoice_no,r'^2_','')=k.normalized_invoice_key
+JOIN _paid_invoice_item_count u USING(normalized_invoice_key)
+WHERE u.n_order_items=1
+AND NOT EXISTS(SELECT 1 FROM _t1_local_candidate l WHERE l.charge_id=k.charge_id);
 CREATE TEMP TABLE _t1_competed_doc AS
 SELECT docentry FROM _t1_candidate GROUP BY docentry HAVING COUNT(DISTINCT charge_id)>1;
 CREATE TEMP TABLE _t1_ambiguous_charge AS
@@ -134,14 +156,16 @@ SELECT * FROM UNNEST([
  ('C10','MATCHED_EXACT','T1',[10],['CROSS_ORDER'],ARRAY<INT64>[]),
  ('C11','NO_SAP_DOC',NULL,ARRAY<INT64>[],ARRAY<STRING>[],ARRAY<INT64>[]),
  ('C12','MATCHED_EXACT','T1',[12],ARRAY<STRING>[],ARRAY<INT64>[]),
- ('C13','MATCHED_EXACT','T1',[13],ARRAY<STRING>[],ARRAY<INT64>[])
+ ('C13','MATCHED_EXACT','T1',[13],ARRAY<STRING>[],ARRAY<INT64>[]),
+ ('C14','MATCHED_EXACT','T1',[14],ARRAY<STRING>[],ARRAY<INT64>[]),
+ ('C15','MATCHED_EXACT','T1',[15],ARRAY<STRING>[],ARRAY<INT64>[])
 ]);
 ASSERT NOT EXISTS(SELECT TO_JSON_STRING(a) row_json FROM _actual a EXCEPT DISTINCT SELECT TO_JSON_STRING(e) FROM _expected e)
  AND NOT EXISTS(SELECT TO_JSON_STRING(e) row_json FROM _expected e EXCEPT DISTINCT SELECT TO_JSON_STRING(a) FROM _actual a)
- AS 'AT1: FX1-FX9 charge results differ from expected';
-ASSERT (SELECT COUNT(*) FROM _actual)=13 AS 'AT5: charge conservation failed';
+ AS 'AT1: FX1-FX10 charge results differ from expected';
+ASSERT (SELECT COUNT(*) FROM _actual)=15 AS 'AT5: charge conservation failed';
 ASSERT (SELECT COUNT(*) FROM _actual WHERE charge_id IS NULL)=0 AS 'AT5: NULL charge_id';
 ASSERT (SELECT COUNT(*) FROM _paid p WHERE NOT EXISTS(SELECT 1 FROM _matched m WHERE m.docentry=p.docentry))=2
  AS 'FX8: expected D5 ambiguity doc and D11 NULL-safety doc to be SAP_ONLY';
 
-SELECT 'PASS' fixture_status,13 charge_rows,9 fixture_cases,0 bytes_billed;
+SELECT 'PASS' fixture_status,15 charge_rows,10 fixture_cases,0 bytes_billed;

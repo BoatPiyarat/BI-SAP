@@ -29,7 +29,7 @@ if re.search(r"SAP_LIVE_20\d\d", ddl, re.IGNORECASE):
 for match in re.finditer(r"(?:INSERT\s+INTO|DELETE\s+FROM)\s+`([^`]+)`", ddl, re.IGNORECASE):
     if not match.group(1).startswith("pacific-plating-282708.sap_integration_v3."):
         raise SystemExit(f"RED: write outside sap_integration_v3: {match.group(1)}")
-for required in ("FX1", "FX2", "FX3", "FX4", "FX5", "FX6", "FX7", "FX8", "FX9"):
+for required in ("FX1", "FX2", "FX3", "FX4", "FX5", "FX6", "FX7", "FX8", "FX9", "FX10"):
     if required not in fixture:
         raise SystemExit(f"RED: fixture marker missing: {required}")
 if any(real_id in fixture for real_id in ("L80967351", "L81246044", "2553224", "2622931")):
@@ -37,4 +37,4 @@ if any(real_id in fixture for real_id in ("L80967351", "L81246044", "2553224", "
 matched_at = ddl.index("CREATE TEMP TABLE _matched AS")
 if re.search(r"GROUP\s+BY\s+[^;]*\b(?:order_item|period)\b", ddl[:matched_at], re.IGNORECASE):
     raise SystemExit("RED: order_item/period aggregation occurs before _matched")
-print("PASS: W3 read-only report, canonical SAP source, write scope, and FX1-FX9 guards")
+print("PASS: W3 read-only report, canonical SAP source, write scope, and FX1-FX10 guards")

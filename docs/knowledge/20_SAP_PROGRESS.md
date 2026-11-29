@@ -5014,3 +5014,15 @@ Live RCB/RCL OFPR agrees with the active November rule. Exact-key JE candidate c
 PaymentDate-aligned TransIds 87416/87420. No scheduler or IAM change; recurring automation awaits
 the approval recorded in `docs/v3lite/APPROVALS_PENDING.md`. Full evidence:
 `docs/evidence/v3lite_20261129/W5_SAP_LEDGER_20261129.md`.
+## 2026-11-30 — V3-lite W3b charge matcher item-local T1 fix
+
+Corrected the isolated W3 matcher so T1 first owns SAP documents by normalized InvoiceNo plus the
+charge order's item, with global InvoiceNo fallback only when the normalized key occurs on one SAP
+order item. Added customer-free FX10 for a copied change-order gateway key; FX1–FX10 pass.
+
+The manual 2026 live rebuild conserved 352,033 charges and THB 1,855,122,021.79 with zero multiply
+owned Paid DocEntries. L80967351 remains correct (THB 22,170 → DocEntry 2553224; THB 4,776 →
+NO_SAP_DOC), and L81246044 now passes both exact matches (THB 9,986.82 split across 2622931/2622932;
+THB 57.39 → 2622933). Ambiguous multi-charge periods improved from 63.6204% to 6.2214%, but still
+exceed the 5% stop threshold; nightly wiring remains blocked. Evidence:
+`docs/evidence/charge_level_recon_20261129/RESULTS.md`.
