@@ -1,3 +1,18 @@
+## RQ-20261130-0442-v3lite-w4-import-results
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `5e323cf`; standard-library SAP TXT/XLSX parser, idempotent dated-prefix loader,
+new deployed four-level evidence view, source-only Apps Script, tests, and W4 status records.
+Opened: 2026-11-30T04:42:23+07:00
+
+Request: verify parser handling and restricted raw-message disposition, LogID/detail MERGE keys,
+one-hour staging expiry and mandatory safe-query path, SENT/RECEIVED/ROW_PASSED/POSTED semantics
+against DDL 064 plus W5 candidate links, and that the Apps Script is undeployed and cannot write
+`gs://interface-file/**`. Real LogIDs 23850/23851/23883/23884 and end-to-end evidence remain
+PENDING_INPUT because both checked GCS prefixes were empty; this request does not claim real-log
+acceptance or authorize a trigger/IAM change.
+
 ## RQ-20261130-0432-v3lite-w3b-charge-item-match
 Status: OPEN
 Reviewer: Claude Code
