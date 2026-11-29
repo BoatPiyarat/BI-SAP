@@ -1,4 +1,5 @@
 # V3-lite approvals pending
 
-- W2 period-lock recovery: approve exact packet `docs/deploy/2026-11-29_v3lite_period_lock.md`
-  (procedure replacement, compatibility control rows, one manual chain CALL, then next-DTS proof).
+- No W2 deployment approval remains pending. Boat explicitly approved `deploy OK W2`; DDL 111 and
+  the compatibility/control transaction were deployed on 2026-11-29. G1 operational proof is
+  still pending the scheduled DTS run at 2026-11-30 21:00 ICT.

@@ -1,8 +1,27 @@
 # Deploy packet — V3-lite period-lock recovery
 
-Status: PENDING APPROVAL — prepare only; do not execute gated steps
+Status: DEPLOYED 2026-11-29 after Boat's explicit `deploy OK W2`
 Prepared: 2026-11-29 22:21 ICT
 Scope: `sap_period_lock`, `sap_period_state`, and `sp_refresh_expected_state`
+
+## Execution — 2026-11-29
+
+- Approval: Boat explicitly said `deploy OK W2` in the Claude Code session.
+- Pre-deploy identity: Claude Code re-read the live procedure and verified SHA-256
+  `525e2b98a8a036ec719dc877a1fb3690bd36836088fc0b7d76d7e58dafb4ff9d`.
+- DDL 111 replaced the procedure at approximately 22:40 ICT.
+- `sql/operator/20261129_v3lite_period_lock_unblock.sql` then ran; all assertions passed and the
+  transaction committed.
+- `CALL sp_nightly_state_and_recon_refresh` refreshed `expected_state`, then stopped at
+  `sp_run_validation`: the script-level 20 GiB `maximum_bytes_billed` budget is shared across its
+  child jobs (`bqjob_r689da06b8d76d376_000001a227ef73f9_1`). Claude Code called
+  `sp_run_validation`, `sp_refresh_delta_export`, and `sp_refresh_interface_daily_status`
+  individually; all three succeeded.
+- Refreshed approximately 2026-11-29 15:40–15:50 UTC: `expected_state` 451,401 rows,
+  `delta_export` 451,401 rows, `interface_daily_status` 451,401 rows, and
+  `sap_validation_error` 107 rows.
+- Remaining proof: program goal G1 requires the scheduled DTS run at 2026-11-30 21:00 ICT.
+  Until that succeeds, do not claim G1 complete.
 
 ## Change summary
 

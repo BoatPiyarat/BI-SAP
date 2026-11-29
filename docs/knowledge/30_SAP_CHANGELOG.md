@@ -1,3 +1,21 @@
+## 2026-11-29 — V3-lite W2 period-lock recovery deployed
+
+- Boat explicitly approved W2 deployment in the Claude Code session (`deploy OK W2`). Claude Code
+  re-verified the live `sp_refresh_expected_state` SHA-256 as
+  `525e2b98a8a036ec719dc877a1fb3690bd36836088fc0b7d76d7e58dafb4ff9d`, deployed DDL 111 at
+  approximately 22:40 ICT, then applied `sql/operator/20261129_v3lite_period_lock_unblock.sql`;
+  every assertion passed and the transaction committed.
+- The combined `sp_nightly_state_and_recon_refresh` CALL completed `expected_state` but stopped at
+  `sp_run_validation` because the script-level 20 GiB `maximum_bytes_billed` budget is shared by
+  child jobs (`bqjob_r689da06b8d76d376_000001a227ef73f9_1`). The remaining procedures were then
+  called individually: `sp_run_validation`, `sp_refresh_delta_export`, and
+  `sp_refresh_interface_daily_status` all succeeded.
+- Refreshed 2026-11-29 approximately 15:40–15:50 UTC: `expected_state` 451,401 rows,
+  `delta_export` 451,401 rows, `interface_daily_status` 451,401 rows, and
+  `sap_validation_error` 107 rows.
+- W2 deployment is complete. Program goal G1 remains pending the scheduled DTS run at
+  2026-11-30 21:00 ICT; the manual split execution does not substitute for that scheduled proof.
+
 ## 2026-11-29 — V3-lite W3 charge matcher built; live stop criteria fired
 
 - Created only new V3 reconciliation tables/procedure and ran one manual 2026-to-date build.
