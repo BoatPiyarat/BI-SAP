@@ -1,3 +1,4 @@
 # V3-lite approvals pending
 
-No pending approval packets as of 2026-11-29 22:05 ICT.
+- W2 period-lock recovery: approve exact packet `docs/deploy/2026-11-29_v3lite_period_lock.md`
+  (procedure replacement, compatibility control rows, one manual chain CALL, then next-DTS proof).

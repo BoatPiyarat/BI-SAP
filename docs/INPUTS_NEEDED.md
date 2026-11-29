@@ -1,3 +1,12 @@
+## OPEN 2026-11-29 — expected_state second-charge contract and money impact
+
+The live `sp_refresh_expected_state` keeps only the first charge per `(order_item, period)`, so a
+second successful charge is dropped from expected state. See
+`FINDINGS_EXPECTED_STATE_SECOND_CHARGE_20261129.md`. Boat/Finance must confirm the charge-grain
+contract for additional payments versus corrections and immutable InvoiceNo handling before any
+fix or recovery. Full population and GL/JE impact are UNVERIFIED; W2 deliberately preserves the
+bug and W3 must measure it before a proposal.
+
 ## OPEN 2026-09-30 — residual charge recovery exceptions
 
 The 2026 reconciliation and approved delivery are recorded in `FINDINGS_CHARGE_RECOVERY_20260930.md`. No further approval was required for the delivered 177 rows. Remaining items need source policy/lead repairs, verified invoice mapping, change-order/CMI decisions, or the specified further diagnosis. Neither prepared V2/sap_view SELECT proposal is deployed: backlog regression passes 4 of 5 target items, while contract normalization has dry-run-only evidence. Population regression and scoped deploy authorization remain required before deployment. No V3 work was requested.

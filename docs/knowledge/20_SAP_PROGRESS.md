@@ -12,6 +12,22 @@ Final working list: 4,428 obligations = 177 uploaded + 4,115 covered but held + 
 
 # 20_SAP_PROGRESS.md
 
+## 2026-11-29 — V3-lite W2 period-lock source complete; deploy approval pending
+
+Built new `sap_business_calendar` and `vw_sap_period_lock_rule` via DDL 110. Live verification
+found 730 calendar rows, all 365 rows for 2027 explicitly assumed, exactly one active rule row,
+and November/December locks at 2026-12-01 14:00 ICT / 2027-01-04 14:00 ICT. Build job:
+`bqjob_r6841e6b5a5219fb_000001a227e04ae4_1`.
+
+Prepared but did not execute the gated live-procedure replacement, period control alignment,
+manual chain CALL, or rollback. Both gated deploy files dry-run at 0 bytes. Packet:
+`docs/deploy/2026-11-29_v3lite_period_lock.md`. Aggregate real-data impact at
+2026-11-29 15:18:46 UTC: 62,189 included September/October rows would clamp to 2026-11-01;
+7,572 have NULL source amount and the remaining amount is 27,348,133,731 satang
+(THB 273,481,337.31), job `bqjob_r5b0d5b0e22d5da7f_000001a227e31e9e_1`. This is source impact,
+not certified GL exposure. The preserved second-charge loss is recorded separately in
+`docs/FINDINGS_EXPECTED_STATE_SECOND_CHARGE_20261129.md` and `INPUTS_NEEDED.md`.
+
 ## 2026-11-29 — V3-lite W1 decision record and freeze
 
 Boat accepted V3-lite: retain the staging/mirror foundation, column contract, nightly refresh

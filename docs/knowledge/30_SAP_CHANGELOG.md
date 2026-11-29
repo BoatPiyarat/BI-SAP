@@ -1,3 +1,11 @@
+## 2026-11-29 — V3-lite W2 period-lock rule built; gated recovery packet prepared
+
+- Built new DDL 110 calendar/rule objects and verified one active November rule against live data.
+- Prepared DDL 111, exact control-table operator, rollback, deploy packet, and approval entry;
+  none of the gated artifacts was executed.
+- Recorded the preserved second-charge money-impact finding and human decision needed.
+- No scheduler/DTS/IAM/GCS/SAP/interface write and no manual chain CALL.
+
 ## 2026-11-29 — V3-lite W1 decision record and freeze
 
 - Added the accepted V3-lite ADR, replacing the stale current-state block in `AGENT_RULES.md` and
