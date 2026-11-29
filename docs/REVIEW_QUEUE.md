@@ -1,3 +1,12 @@
+## RQ-20261130-0533-v3lite-w6-chain-health
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `e743297`; new deployed `sp_check_v3_chain_health`, bounded-cost verifier, real failed-DTS evidence, current component evidence, and two-item gated deploy packet.
+Opened: 2026-11-30T05:33:37+07:00
+
+Request: verify exact DTS-config/error detection, 26-hour TABLE_STORAGE freshness semantics, now/+72h period coverage, the recorded real failure and honest pending full-current PASS, and that the 21:30 alert schedule/email delivery and W3 matcher wiring are separate approvals. Confirm no scheduler, Monitoring, IAM, or nightly-chain mutation occurred and that 6.3972% remains above the 5% W3 stop ratio.
+
 ## RQ-20261130-0442-v3lite-w4-import-results
 Status: OPEN
 Reviewer: Claude Code
