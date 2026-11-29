@@ -12,6 +12,14 @@ Final working list: 4,428 obligations = 177 uploaded + 4,115 covered but held + 
 
 # 20_SAP_PROGRESS.md
 
+## 2026-11-29 — V3-lite W1 decision record and freeze
+
+Boat accepted V3-lite: retain the staging/mirror foundation, column contract, nightly refresh
+chain, and four-level evidence ladder; freeze the abandoned control plane; and keep V2 as the
+production producer until flows are replaced one at a time under later approval. The canonical
+decision and consequences are in `docs/design/ADR_20261129_V3_LITE.md`. No production object,
+schedule, GCS object, or SAP record changed. W2 period-lock recovery remains gated.
+
 ## 2026-09-25 — Mo: same-period RCL additional payments confirmed missing upstream
 
 Read-only live investigation of L80570054 and L79109956 is recorded in

@@ -210,15 +210,16 @@ require constant clarification.
   pre-export gate may continue, while every rejected item is retained with its reason. Confirmed
   by Boat on 2026-08-17 for the Mo RCL recovery interface.
 
-## Current state (2026-07-29)
-- V3 produces **no** interface file yet. All files SAP receives still come from the legacy `sap_view.*` path.
-- **Phase B/C are ON HOLD** while `INCIDENT-SAP-MIRROR-20260726` remains open. `SAP_LIVE` had
-  8,324,155 rows at 2026-07-30 13:53:09 UTC (already stale after Boat's 21:53 ICT manual run).
-  Root cause is structural re-extraction after BI interface imports plus plain append—not a loader
-  crash-loop. Baselines remain suspect, and the append-only audit trail must not be cleaned before
-  incident closure.
-- `sap-extract-schedule` may still be failing (401). If extract isn't scheduled, Boat presses EXECUTE manually; a missed-extract alert covers forgotten nights.
-- Alert delivery: must reach **piyaratt@rabbit.co.th** and/or Slack. `data@rabbit.co.th` alone is not sufficient.
+## Current state (2026-11-29)
+- V3-lite is the accepted direction; see `docs/design/ADR_20261129_V3_LITE.md`.
+- Production interface files still come only from the V2 Cloud Functions over `sap_view.*`.
+- Keep the V3 staging/mirror foundation, column contract, nightly refresh chain, and four-level
+  evidence ladder. Freeze Units 2–5, nine-flow activation/cutover control, the post-import
+  dispatcher/watchdog/outbox stack, `v3-nightly-orchestrator`, and all `diag_*` tables.
+- The nightly `sap_state_and_recon_refresh` chain has failed since 2026-09-01 because RULE-09 has
+  no active `sap_period_lock`; recovery is deployment-gated and tracked by the V3-lite program.
+- Replace V2 one flow at a time only under a later, separately approved task.
+- Alert delivery must reach **piyaratt@rabbit.co.th** and/or Slack. `data@rabbit.co.th` alone is not sufficient.
 
 ## Multi-agent discipline (Claude Code AND Codex on this repo)
 - **One agent at a time in a given working tree.** Never run both against the same checkout simultaneously.

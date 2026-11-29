@@ -1,5 +1,25 @@
 # AS-BUILT — sap_integration_v3
 
+## 2026-11-29 status — V3-lite
+
+V3-lite is now canonical; see `docs/design/ADR_20261129_V3_LITE.md`. The nightly
+`sap_state_and_recon_refresh` chain has failed since 2026-09-01 on RULE-09 because no active
+`sap_period_lock` exists. Consequently `expected_state`, `delta_export`,
+`sap_validation_error`, and `interface_daily_status` have been frozen at 2026-08-31.
+
+**Keep:** `stg_order_dim`, `stg_payment_events`, `stg_schedule`, `sap_mirror_doc`,
+`sap_mirror_state`, `stg_sap_state`, `sap_column_contract`, the nightly DTS
+`sap_state_and_recon_refresh` chain, and the four-level sent/received/row-passed/posted evidence
+model.
+
+**Frozen — do not extend, delete, or call:** Units 2–5 and magnitude thresholds; nine-flow
+activation/cutover ledgers from DDL 098/102; post-import dispatcher/watchdog/outbox;
+`v3-nightly-orchestrator` (remains paused); and all `diag_*` tables (expire naturally).
+
+The production producer remains V2 (`sap-order-payment*` over `sap_view.*`) until a later,
+separately approved task replaces one flow at a time. Older inventory below is retained as
+historical as-built detail and does not override this status.
+
 ## 2026-08-24 deployment addendum
 
 DDL 058's reviewed definition of `sp_build_v3_newpayment_shadow` is live as of 13:31 ICT (job

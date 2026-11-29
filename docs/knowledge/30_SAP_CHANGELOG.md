@@ -1,3 +1,10 @@
+## 2026-11-29 — V3-lite W1 decision record and freeze
+
+- Added the accepted V3-lite ADR, replacing the stale current-state block in `AGENT_RULES.md` and
+  adding a matching top status section to `AS_BUILT_V3.md`.
+- Initialized `docs/v3lite/STATUS.md` and `docs/v3lite/APPROVALS_PENDING.md` for the program.
+- Documentation only: no BigQuery, GCS, scheduler, SAP, or production-producer mutation.
+
 ## 2026-10-22 — requested change-order recovery awaiting scoped financial decisions
 
 User requested L81072106 Paid, L81048975 Paid, L81036194 Cancelled(Change order); repeated order IDs were deduplicated. Import authorization covers the requested outcome, but does not resolve the monetary/refund ambiguities below. No production upload, CSV, SAP write, refund, or GL certification performed.
