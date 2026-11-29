@@ -1,3 +1,11 @@
+## RQ-20261129-2250-v3lite-w3-charge-sap-match
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `f0fbf47`; new W3 charge-level matcher objects, fixture/report/verifier SQL, static guard, live evidence, and money-adjacent finding.
+Opened: 2026-11-29T22:50:27+07:00
+
+Request: verify T1/T2 ownership and ambiguity semantics, fixture coverage FX1-FX9, conservation/DocEntry uniqueness, live evidence and stop disposition. AT7/AT9 are explicitly BLOCKED; this request does not authorize nightly-chain wiring or use of the population as an accounting-loss figure.
 ## RQ-20260930-charge-recovery-completed-review
 Status: REVIEWED
 Reviewer: Independent Codex reviewer
