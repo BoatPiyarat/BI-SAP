@@ -1224,3 +1224,12 @@ Evidence C:/dev/sap-request-20261022/assessment.json, sap_baseline.json, chain_f
 ## 2026-11-29 — W3 charge-level matcher stop decision
 
 Owner: Boat / Finance, relayed through Claude Code. Before W3 matching semantics change, decide why the L81246044 ฿9,986.82 charge key competes across charges and which charge owns the split M1/V1 Paid documents. Also decide whether reused `third_party_id` keys should make all involved charges AMBIGUOUS or have a deterministic ownership rule backed by Finance evidence. Current live run is blocked: 63.6204% ambiguous multi-charge periods and 18,762 masked periods; these populations are not accounting-loss figures. Do not wire W3 into the nightly chain until AT7/AT9 pass and AT8 is hand-reviewed.
+
+## 2026-11-30 — W4 import-log backfill and mailbox forwarder
+
+Owner: Boat / Claude Code. Place the raw TXT/XLSX attachments for LogIDs 23850, 23851, 23883,
+and 23884 under `gs://rcb-bronze-zone/SAP/import_logs/_fixtures_pending/` (never Git), then move or
+copy them into the correct dated prefix for the loader. Boat must also approve the mailbox
+identity, GCS object-create permission, and recurring cadence before installing the source-only
+Apps Script in `docs/runbooks/V3LITE_SAP_IMPORT_LOG_FORWARDER.md`. Until the attachments exist,
+real-log parser tests, loader replay proof, and one real four-level evidence row are PENDING_INPUT.

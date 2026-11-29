@@ -12,6 +12,15 @@ Final working list: 4,428 obligations = 177 uploaded + 4,115 covered but held + 
 
 # 20_SAP_PROGRESS.md
 
+## 2026-11-30 — V3-lite W4 import-result ingestion built; real fixtures pending
+
+Built the standard-library TXT/XLSX parser, dated-prefix GCS loader with LogID-keyed MERGE,
+source-only Gmail Apps Script, and four-level evidence view. The view deployed as new object in
+job `bqjob_r45380a06aad53846_000001a2294081be_1` after a 0-byte dry-run; no forwarder, trigger,
+scheduler, IAM, or interface-file change occurred. Both customer-free synthetic tests pass.
+The four required raw logs were absent from both `_fixtures_pending/` and today's dated prefix,
+so real parsing, loader replay, and end-to-end SENT/RECEIVED/ROW_PASSED/POSTED proof remain pending.
+
 ## 2026-11-29 — V3-lite W2 period-lock source complete; deploy approval pending
 
 Built new `sap_business_calendar` and `vw_sap_period_lock_rule` via DDL 110. Live verification

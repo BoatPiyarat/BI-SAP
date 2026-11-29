@@ -1,3 +1,13 @@
+## 2026-11-30 — V3-lite W4 SAP import-result ingestion
+
+- Added standard-library TXT/XLSX parser tests and an idempotent dated-prefix GCS loader that
+  reuses the existing DDL 064 durable header/detail schema.
+- Deployed new `vw_interface_row_evidence` after a 0-byte dry-run; it exposes SENT, RECEIVED,
+  ROW_PASSED, and POSTED (mirror plus W5 JE candidate) at file/OrderItem/Period grain.
+- Added source-only Gmail Apps Script and exact mailbox-owner setup steps; not deployed.
+- Real LogIDs 23850/23851/23883/23884 were absent from GCS, so real-data acceptance remains
+  PENDING_INPUT. No raw logs/customer data were committed and no interface path was written.
+
 ## 2026-11-29 — V3-lite W5 SAP ledger and period extract deployed
 
 - Deployed new, isolated `sap-ledger-extract-job`; did not modify `sap-extract-job`, create a
