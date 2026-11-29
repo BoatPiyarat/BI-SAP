@@ -1,3 +1,18 @@
+## RQ-20261129-2327-v3lite-w5-sap-ledger
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `39cd45c`; new SELECT-only SAP ledger Cloud Run job, DDL 113 tables/views,
+operator verifier, live deployment/execution/GCS/load evidence, and gated recurring-automation
+packet.
+Opened: 2026-11-29T23:27:35+07:00
+
+Request: verify SAP statements remain SELECT-only, the job is isolated from `sap-extract-job` and
+`gs://interface-file`, per-database watermark semantics, exact-run load evidence and row counts,
+OFPR November agreement, exact-key JE candidate/ranking semantics, and the explicit ambiguity/no-
+match dispositions for the traced cases. This request does not authorize a Scheduler or IAM
+change and does not treat candidate coverage as JE certification.
+
 ## RQ-20261129-2250-v3lite-w3-charge-sap-match
 Status: OPEN
 Reviewer: Claude Code
