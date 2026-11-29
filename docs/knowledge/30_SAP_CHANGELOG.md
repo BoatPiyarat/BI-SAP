@@ -1,3 +1,9 @@
+## 2026-11-29 — V3-lite W3 charge matcher built; live stop criteria fired
+
+- Created only new V3 reconciliation tables/procedure and ran one manual 2026-to-date build.
+- AT1/AT2/AT4/AT5/AT6 passed; AT7/AT9 failed and AT8 remains partial.
+- Recorded the money-adjacent population as provisional and blocked nightly wiring pending Finance/owner input.
+- No legacy, nightly-chain, GCS, interface, scheduler/DTS/IAM, or SAP mutation.
 ## 2026-11-29 — V3-lite W2 period-lock rule built; gated recovery packet prepared
 
 - Built new DDL 110 calendar/rule objects and verified one active November rule against live data.
