@@ -1,3 +1,16 @@
+## RQ-20261130-0432-v3lite-w3b-charge-item-match
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `97eb7d6`; W3b normalized-InvoiceNo + order-item T1 ownership fix, customer-free
+FX10 change-order fixture, live rebuild, AT1–AT9 evidence, and status/progress records.
+Opened: 2026-11-30T04:32:13+07:00
+
+Request: verify item-local T1 precedence, normalization of the legacy `2_` prefix, global fallback
+only for keys unique across SAP order items, split-item preservation, FX10 customer-free coverage,
+conservation/DocEntry uniqueness, and the recorded live regressions. Ambiguity remains 6.2214%
+and AT7/AT8 remain blocked; this request does not authorize nightly wiring.
+
 ## RQ-20261129-2327-v3lite-w5-sap-ledger
 Status: OPEN
 Reviewer: Claude Code
