@@ -1,3 +1,18 @@
+## 2026-11-29 — V3-lite W5 SAP ledger and period extract deployed
+
+- Deployed new, isolated `sap-ledger-extract-job`; did not modify `sap-extract-job`, create a
+  scheduler, change IAM, or write outside `gs://rcb-bronze-zone/SAP/ledger/`.
+- Final SELECT-only execution `sap-ledger-extract-job-qptl7` succeeded. Exact GCS run
+  `20261129T162359Z_176f951c` loaded into new V3 tables: OFPR 300 rows, OJDT 13,630 rows, and JDT1
+  758,121 rows across six RCB/RCL databases.
+- Current live RCB/RCL OFPR windows both start 2026-11-01 and agree with the active period-rule
+  view. The exact-key JE candidate rate is 263,895 / 296,064 (89.1344%) for mirror documents
+  updated since 2026-08-01; candidate multiplicity remains explicit and is not JE certification.
+- L81246044 DocEntries resolve to PaymentDate-aligned TransIds 87416/87420; L80967351-1 DocEntry
+  2553224 has no extracted exact-key candidate; L80445817-1 remains ambiguous with 32 candidates
+  and a July PaymentDate outside the first-run cutoff.
+- Recurring Scheduler plus loader identity/IAM is pending approval; manual W5 proof is complete.
+
 ## 2026-11-29 — V3-lite W2 period-lock recovery deployed
 
 - Boat explicitly approved W2 deployment in the Claude Code session (`deploy OK W2`). Claude Code

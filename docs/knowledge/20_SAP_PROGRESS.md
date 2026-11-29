@@ -5003,3 +5003,14 @@ Evidence C:/dev/sap-request-20261022/assessment.json, sap_baseline.json, chain_f
 ## 2026-11-29 — V3-lite W3 charge-level matcher BLOCKED_INPUT
 
 New `sap_integration_v3` tables and `sp_build_charge_sap_match` were built and run manually for 2026-to-date. Fixture FX1-FX9 and static guard pass. Live conservation and DocEntry uniqueness pass; L80967351 regression passes exactly. Stop criteria fired: ambiguous multi-charge-period rate 63.6204%, 18,762 masked periods, and L81246044 positive control failed (large charge AMBIGUOUS). No nightly wiring, GCS, interface, legacy object, scheduler, DTS, IAM, or SAP write. See `docs/FINDINGS_CHARGE_LEVEL_MASKING_20261128.md` and `docs/evidence/charge_level_recon_20261129/RESULTS.md`.
+## 2026-11-29 — V3-lite W5 SAP ledger/period extract
+
+New `sap-ledger-extract-job` deployed and manually succeeded as execution
+`sap-ledger-extract-job-qptl7`. It is SAP SELECT-only, uses the existing VPC/secret pattern, and
+writes only `gs://rcb-bronze-zone/SAP/ledger/`; legacy `sap-extract-job` is unchanged. Exact run
+`20261129T162359Z_176f951c` loaded new V3 tables with OFPR 300, OJDT 13,630, JDT1 758,121 rows.
+Live RCB/RCL OFPR agrees with the active November rule. Exact-key JE candidate coverage is
+89.1344%; L804 remains ambiguous, L80967351-1 has no candidate, and L81246044 resolves to
+PaymentDate-aligned TransIds 87416/87420. No scheduler or IAM change; recurring automation awaits
+the approval recorded in `docs/v3lite/APPROVALS_PENDING.md`. Full evidence:
+`docs/evidence/v3lite_20261129/W5_SAP_LEDGER_20261129.md`.
