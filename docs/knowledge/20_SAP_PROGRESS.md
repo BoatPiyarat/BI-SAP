@@ -1,3 +1,17 @@
+## 2026-11-30 23:18 ICT — refreshed SAP proves skipped-period Paid files posted nothing
+
+- Claude Code refreshed SAP at 22:51 ICT with `sap-extract-job-9qfqr` plus the loader;
+  `SAP_LIVE_FULL` reflects SAP through approximately 22:50 ICT.
+- Cancel results: LogID `23924` posted 50 C# rows for five items (JEs `261111077` / `261110556`),
+  and LogID `23922` posted `L79919650-M1`. LogID `23923` for `L78637687-M1` failed ODBC `-2035`
+  because its charge and CMI policy number are reused by active replacement `L80756545-M1`
+  (DocEntry `2513098`); Aware was asked for a manual JV, as in the 2026-10-27 case.
+- Paid LogIDs `23915` and `23920` said `Status: success` but had no JE RefNo and left all 90 + 5
+  target periods Pending. The one `29112026` Paid row most likely came through normal V2. Historical
+  skipped-period postings succeeded only approximately 22 times and none after 2026-07-31.
+- Rule: file success is not posting proof; require JE RefNo lines plus SAP row state. Stop building
+  skipped-period Paid files until Aware answers. Batch 8 create work is independent of this stop.
+
 ## 2026-11-30 19:38 ICT — R2-B Batch 5 cancel shadows frozen
 
 - Refreshed W7 through job `bqjob_r1c77750ea493c5c0_000001a22c69804b_1`; 79 active/partial items conserved. Frozen snapshot `R2B-20261130-BATCH5-CANCEL-V1` releases 2 Motor items / 2 rows / THB 1,290.42 and holds 77 items: 48 in transit, 18 existing C#, 9 unresolved change chains, and 2 Paid-before-cancel.

@@ -1,3 +1,18 @@
+## 2026-11-30 23:18 ICT — row-level SAP refresh corrected file-success interpretation
+
+- Recorded the 22:51 ICT `sap-extract-job-9qfqr` plus loader refresh, making `SAP_LIVE_FULL`
+  current through approximately 22:50 ICT.
+- Confirmed LogID `23924` posted 50 C# rows / five items with JEs `261111077` and `261110556`, and
+  LogID `23922` posted the C# row for `L79919650-M1`.
+- Recorded LogID `23923` ODBC `-2035`: `L78637687-M1` reuses the charge and CMI policy number of
+  active replacement `L80756545-M1` (DocEntry `2513098`). File remediation is impossible; Aware
+  was asked for the same manual-JV treatment used on 2026-10-27.
+- Corrected the earlier interpretation of Paid LogIDs `23915` and `23920`: despite file-level
+  success, no JE RefNo was returned and all 90 + 5 target periods remain Pending. Stopped further
+  skipped-period Paid construction pending Aware's answer.
+- Added the durable evidence rule that `Status: success` alone never proves posting; result-log JE
+  RefNo lines and SAP row state are both required.
+
 ## 2026-11-30 22:20 ICT — SAP results and plain-OrderID correction
 
 - LogIDs `23915` (Batch 1 eligible Paid) and `23920` (cancel-waiting Paid, 5 items) succeeded.

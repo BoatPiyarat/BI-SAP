@@ -1,6 +1,28 @@
 # R2-B manifest — 2026-11-30
 
-State: **BATCH 1 AND CANCEL-WAITING PAID IMPORT SUCCESS; THREE CANCEL FILES REJECTED AND CORRECTED V2 FILES PICKED UP; CORRECTED IMPORT RESULTS PENDING**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2.
+State: **CANCEL FILES POSTED; ONE CANCEL REQUIRES MANUAL JV; BOTH SKIPPED-PERIOD PAID FILES POSTED NOTHING; FURTHER SKIPPED-PERIOD FILES STOPPED PENDING AWARE**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2.
+
+
+## Refreshed SAP row-level result — 2026-11-30 22:51 ICT
+
+- Claude Code ran `sap-extract-job-9qfqr` plus the loader at 22:51 ICT. `SAP_LIVE_FULL` therefore
+  reflects SAP through approximately 22:50 ICT.
+- Corrected cancellation files posted: LogID `23924` created 50 `C#` rows for the five items
+  (JEs `261111077` and `261110556`); LogID `23922` created the `C#` row for `L79919650-M1`.
+- LogID `23923` for `L78637687-M1` failed ODBC `-2035`. The charge and CMI policy number are
+  already reused by active replacement `L80756545-M1` (DocEntry `2513098`). This cannot be fixed
+  in an interface file. Aware was asked for a manual JV, matching the 2026-10-27 case.
+- Paid LogIDs `23915` and `23920` returned file-level `Status: success` but posted no rows: neither
+  result log contains JE RefNo lines, and all 90 plus 5 target periods remain Pending in SAP. The
+  single `29112026` row is Paid, most likely through the normal V2 file.
+- These are skipped-period attempts: a Pending period precedes already-Paid later periods, mostly
+  carrying July 2026 money. The historical check found only approximately 22 successes ever,
+  including `L78934268-1` Period 3 / DocEntry `1955144` on 2026-02-27 and `L80100211-V1` Period 2 /
+  DocEntry `2274830` on 2026-07-31; none occurred after 2026-07-31. Root cause is unknown and Boat
+  sent the question to Aware.
+- **Evidence rule:** file-level `Status: success` is not posting proof. Require both JE RefNo lines
+  in the result log and the posted SAP row state. Do not build more skipped-period Paid files until
+  Aware answers.
 
 ## SAP result and corrected cancellation files — 2026-11-30 22:15 ICT
 
