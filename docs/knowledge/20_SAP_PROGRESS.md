@@ -1,3 +1,8 @@
+## 2026-11-30 — R2-B Step 2 uncovered diagnosis
+
+- Exactly 87 item-grain omissions reconcile: 27 cancellation-filter omissions (7 Motor, 20 NonMotor) and 60 reviewed eligibility/upstream-spine-chain omissions (1 Motor, 59 NonMotor).
+- Exact live predicate seams and samples are in `docs/recovery/R2_B_UNCOVERED_DIAGNOSIS_20261130.md`. No adapter was built; a one-paragraph charge-driven fallback proposal is retained for later review.
+
 ## 2026-11-30 — R2-B Step 1 partial shadow complete
 
 - New DDL 120 deployed two v3 immutable snapshot/hold tables. Snapshot `R2B-20261130-PARTIAL-V2` released 90 eligible NonMotor items (777 rows, THB 134,918.30) and 5 cancel-waiting NonMotor items (50 rows, THB 9,914.20); two Motor items (THB 4,706.30) are held `INCOMPLETE_SPINE`.

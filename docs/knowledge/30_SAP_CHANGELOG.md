@@ -1,3 +1,8 @@
+## 2026-11-30 — R2-B uncovered population diagnosed
+
+- Classified all 87 reviewed-view omissions into cancellation-filter (27) and eligibility/upstream-spine-chain (60) predicate families, with exact live predicate citations and samples.
+- Recorded but did not implement a later-review charge-driven adapter proposal.
+
 ## 2026-11-30 — R2-B Step 1 partial immutable shadow
 
 - Deployed new DDL 120 snapshot/hold tables and froze the reviewed-view subset under `R2B-20261130-PARTIAL-V2`.
