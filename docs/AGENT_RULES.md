@@ -70,6 +70,13 @@ require constant clarification.
   BatchRunDate rules), and prove the compulsory-installment predicate remains unchanged. This is
   not a general exception for `sap_data_engineer` or any other legacy object.
 - **Never write to `gs://interface-file/**`.** That is production; SAP pulls it every 15 minutes. Shadow prefixes only.
+- **Interface-file OrderID is always plain.** Every row written to an interface CSV must carry the
+  plain CareOS order ID in the `OrderID` column, never a `C#...` value. SAP adds `C#` only when it
+  stores an accepted cancellation row. A `C#` value in the file prevents SAP from finding the
+  original Paid order.
+- **SAP processes files in filename order within one hourly pull** (Boat, 2026-11-30). Dependent
+  files may be sent in the same pull only when their names sort in lifecycle order, including
+  Paid before Cancel and cancel-change before Paid-credit-shell.
 - **DEPLOY GATE:** replacing anything existing consumers read (views, tables, procedures — even inside v3) requires: dry-run evidence + a one-paragraph change summary + explicit human "deploy OK" in that session. Building/testing *new* objects needs no approval.
 - **SINGLE DEPLOYER (Boat, 2026-08-02): Codex only.** Claude Code may prepare source, run
   read-only verification, and issue Class A review verdicts, but must not deploy, CALL a mutating
@@ -78,6 +85,9 @@ require constant clarification.
   Codex executes and records job IDs/results. Any change of deployer requires a newer explicit Boat
   decision in the conversation and canonical docs before execution.
 - **SAP truth = `sap_integration_v2.SAP_LIVE_FULL`** (use `stg_sap_state` / `sap_mirror_state` when you need one row per (OrderItem, Period)). `raw_sap_live` never existed. The deployed extract path is `gs://rcb-bronze-zone/SAP/production_database/` and control path is `gs://rcb-bronze-zone/SAP/_extract_control/`; the old bucket name found in historical plans was never real.
+- **Same-day SAP imports are absent from the 21:00 chain.** `SAP_LIVE_FULL` is reloaded only once
+  daily at approximately 01:00 ICT; do not treat its same-day absence as an import failure or use
+  the 21:00 chain as same-day row acknowledgement.
 - **Repository is not live truth for legacy objects.** For `sap_view.*` and `sap_data_engineer.*`, files under `sql/production/` and `sql/sap_view/` are baseline captures that may drift. Before any claim about live behavior, read the current definition from `INFORMATION_SCHEMA.VIEWS` or `bq show --view`; cite the object and query/show timestamp. A repo-only conclusion must be labelled baseline-only, never live.
 - Never derive status or InvoiceNo from `SAP_LIVE`, `SAP_LIVE_2024`, `SAP_LIVE_2025`, or `SAP_LIVE_2026` directly; those are raw per-year shards unioned by `SAP_LIVE_FULL`.
 - **Never bypass validation before export.** Anything written to a production interface path must pass the validation stage, including urgent work.

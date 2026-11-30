@@ -1,3 +1,17 @@
+## 2026-11-30 22:20 ICT — SAP results and plain-OrderID correction
+
+- LogIDs `23915` (Batch 1 eligible Paid) and `23920` (cancel-waiting Paid, 5 items) succeeded.
+- LogIDs `23918`, `23919`, and `23921` rejected every cancellation row with `Cancelled order
+  first period in DB must be Status Paid before`; no failed-file row posted.
+- Root cause was `C#<order>` in the interface OrderID field. Recorded the hard rule that files
+  always use the plain order ID and SAP alone adds `C#` to stored cancellation rows.
+- Claude Code changed only that field and re-uploaded three correctly prefixed
+  `INSURANCE_RCB_..._V2.csv` files at 21:51 ICT. SAP picked them up about 22:15 ICT; results are
+  pending. Batch 7 source: branch `v3lite/recovery-b-20261130`, commit `11c9bbf`.
+- Recorded Boat's filename-order rule for dependent files and the known limitation that the
+  once-daily approximately 01:00 ICT `SAP_LIVE_FULL` reload cannot expose imports to the 21:00
+  chain on the same day.
+
 ## 2026-11-30 20:17 ICT — R2-B SAP import/download and authorized upload update
 
 - SAP recorded Batch 1 eligible Upload LogID `23915`, status `success`, at 19:31 ICT; row-level

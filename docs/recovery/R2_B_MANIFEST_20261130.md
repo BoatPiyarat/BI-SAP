@@ -1,6 +1,29 @@
 # R2-B manifest — 2026-11-30
 
-State: **ELIGIBLE_V3 IMPORT LOG SUCCESS (ROW ACK PENDING); BATCH5 CANCEL FILES DOWNLOADED; V3 CANCEL-WAITING PAID DOWNLOADED**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2.
+State: **BATCH 1 AND CANCEL-WAITING PAID IMPORT SUCCESS; THREE CANCEL FILES REJECTED AND CORRECTED V2 FILES PICKED UP; CORRECTED IMPORT RESULTS PENDING**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2.
+
+## SAP result and corrected cancellation files — 2026-11-30 22:15 ICT
+
+- Upload LogID `23915` succeeded for the Batch 1 eligible Paid file.
+- Upload LogID `23920` succeeded for the cancel-waiting Paid file: 5 items.
+- Upload LogIDs `23918`, `23919`, and `23921` failed every row in the three cancellation files
+  with `Cancelled order first period in DB must be Status Paid before`. No row from those failed
+  files posted.
+- Root cause: the files carried `OrderID` as `C#<order>`. Live V2 cancellation views emit the
+  plain order ID; SAP adds `C#` only to the stored cancellation row. The prefixed file value made
+  SAP unable to locate the Paid predecessor.
+- Claude Code changed only the affected OrderID field, byte-exact otherwise, and re-uploaded at
+  21:51 ICT using the required `INSURANCE_RCB_` production prefix:
+  - `gs://interface-file/RCB_MOTOR/INSURANCE_RCB_02_RCB_MOTOR_PROCESS_2_CANCEL_NEW_RECOVERY_R2B_BATCH5_20261130_V2.csv`
+  - `gs://interface-file/RCB_MOTOR/INSURANCE_RCB_07_RCL_MOTOR_PROCESS_3_CANCEL_RECOVERY_R2B_BATCH5_20261130_V2.csv`
+  - `gs://interface-file/RCB_NONMOTOR/INSURANCE_RCB_05_RCL_NONMOTOR_PROCESS_3_CANCEL_RECOVERY_R2B_BATCH7_AFTER_PAID_20261130_V2.csv`
+- SAP picked up all three corrected files at approximately 22:15 ICT; import results remain
+  pending. Batch 7 source work is on branch `v3lite/recovery-b-20261130`, commit `11c9bbf`.
+- Boat confirmed SAP processes files in filename order within one hourly pull. Paid then Cancel,
+  and cancel-change then Paid-credit-shell, may share a pull only when their names sort in that
+  order.
+- Known visibility limitation: `SAP_LIVE_FULL` reloads once daily around 01:00 ICT, so imports
+  made today are not visible to the 21:00 chain.
 
 ## SAP operational update — 2026-11-30 20:17 ICT
 
@@ -154,8 +177,11 @@ All objects are under `gs://rcb-bronze-zone/SAP/recovery_shadow/20261130/`. The 
 contain the exact 56-column header. No `gs://interface-file/**` object was written.
 
 Released rows are `L79919650-M1` (RCB Motor plain cancel) and `L78637687-M1` (RCL Motor change-order
-cancel), each Period 1/1 and THB 645.21. Their OrderID values are `C#L79919650` and
-`C#L78637687`; InsurerCode is file form `7` / `31`; refund columns are proven zero. Canonical gate
+cancel), each Period 1/1 and THB 645.21. The original shadow files incorrectly carried OrderID
+values `C#L79919650` and `C#L78637687`; SAP rejected them under LogIDs `23918` and `23919`, with no
+row posted. The corrected V2 files carry plain OrderID values `L79919650` and `L78637687`, as the
+live V2 views do; SAP adds `C#` only to accepted stored cancellation rows. InsurerCode is file form
+`7` / `31`; refund columns are proven zero. Canonical gate
 job `bqjob_r5476a4bf061433f1_000001a22c72ff6f_1` passed exact grain, full spine, status/date/
 PolicyNo/required-value rules, and zero existing-C# intersection.
 
