@@ -1,3 +1,12 @@
+## RQ-20261201-0106-v3lite-w3d-matcher-v2
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commits `643819e` + `4501419`; isolated W3d matcher/classifier v2, fixtures, live build evidence, and unexecuted nightly cutover packet.
+Opened: 2026-12-01T01:06:30+07:00
+
+Request: verify T1/T2/T2S are unchanged; T3 period sums use all successful CareOS charges and all non-C# Paid item suffixes with ±THB10 tolerance; reversed evidence, period states, shared-evidence versus AT6 ownership semantics, fixtures, live v1/v2 deltas, named regressions, and that no nightly/legacy/interface/GCS object was changed. Review exact deploy and rollback SQL; no cutover is authorized.
+
 ## RQ-20261130-2358-r2b-batch8-create
 Status: OPEN
 Reviewer: Claude Code
