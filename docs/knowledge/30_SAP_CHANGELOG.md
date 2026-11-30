@@ -1,3 +1,12 @@
+## 2026-11-30 20:17 ICT — R2-B SAP import/download and authorized upload update
+
+- SAP recorded Batch 1 eligible Upload LogID `23915`, status `success`, at 19:31 ICT; row-level
+  confirmation remains pending tonight's extract.
+- Under Boat's authorization, Claude Code verified and uploaded the two Batch 5 Motor cancel files
+  at 19:41 ICT; SAP downloaded both at 20:15 ICT.
+- Under Boat's authorization, Claude Code verified and uploaded the V3 cancel-waiting Paid file
+  (5 items, THB 9,914.20) at 20:17 ICT.
+
 ## 2026-11-30 19:38 ICT — R2-B Batch 5 manual cancel shadows
 
 - Refreshed the 2026 cancel reconciliation and froze a 79-item immutable Batch 5 disposition.

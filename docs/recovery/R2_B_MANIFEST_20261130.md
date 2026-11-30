@@ -1,6 +1,21 @@
 # R2-B manifest — 2026-11-30
 
-State: **ELIGIBLE_V3 DOWNLOADED BY SAP; IMPORT RESULT PENDING; BATCH2 CANCEL-WAITING REJECTED_BY_REVIEW**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2.
+State: **ELIGIBLE_V3 IMPORT LOG SUCCESS (ROW ACK PENDING); BATCH5 CANCEL FILES DOWNLOADED; V3 CANCEL-WAITING PAID DOWNLOADED**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2.
+
+## SAP operational update — 2026-11-30 20:17 ICT
+
+- SAP imported the Batch 1 eligible file under Upload LogID `23915`, status `success`, at
+  **19:31 ICT**. Row-level confirmation remains pending tonight's extract; this is not yet a
+  row-level SAP posting acknowledgement.
+- Claude Code verified and uploaded the two Batch 5 cancel files at **19:41 ICT**, under Boat's
+  authorization:
+  - `gs://interface-file/RCB_MOTOR/INSURANCE_RCB_02_RCB_MOTOR_PROCESS_2_CANCEL_NEW_RECOVERY_R2B_BATCH5_20261130.csv`
+  - `gs://interface-file/RCB_MOTOR/INSURANCE_RCB_07_RCL_MOTOR_PROCESS_3_CANCEL_RECOVERY_R2B_BATCH5_20261130.csv`
+- SAP downloaded both Batch 5 cancel files at **20:15 ICT**. Download is pickup evidence, not
+  row-level import acknowledgement.
+- Claude Code verified and uploaded the V3 cancel-waiting Paid file (5 items, THB 9,914.20) at
+  **20:17 ICT**, under Boat's authorization:
+  `gs://interface-file/RCB_NONMOTOR/INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_R2B_CANCEL_WAITING_20261130_V3.csv`.
 
 ## SAP pickup acknowledgement — 2026-11-30 19:15 ICT
 
