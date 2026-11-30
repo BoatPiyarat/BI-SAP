@@ -1,3 +1,10 @@
+## 2026-11-30 23:54 ICT — Batch 8 create shadow and Batch 6 classification correction
+
+- Froze `R2B-20261130-BATCH8-CREATE-V1`; released 4 gated RCB Motor rows / 2 orders / THB 85,786.13.
+- Wrote/read back four shadow-only 56-column CSVs; three header-only. No production write.
+- Conserved 776 unique orders: 766 IN_TRANSIT, 2 released, 8 older held. Live data did not reproduce the supplied 94-lead subset (result 766).
+- Corrected Batch 6 interpretation: random-20 row review found 0 genuine SAP errors; 11 channel-spelling over-comparisons, 8 funding/channel-unproven, and 1 genuine channel error. No correction files or live procedure change.
+
 ## 2026-11-30 23:18 ICT — row-level SAP refresh corrected file-success interpretation
 
 - Recorded the 22:51 ICT `sap-extract-job-9qfqr` plus loader refresh, making `SAP_LIVE_FULL`

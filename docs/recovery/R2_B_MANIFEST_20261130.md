@@ -255,3 +255,7 @@ No payload row passed. Two zero-row exact-56-column files were written only unde
 `85dbbfb6d580d73b9a9cc611c8601a77c3692316a40521978a3de8d1085eb256`. Their names use steps
 02 and 08 so cancel-change sorts before RCL credit-shell Paid. No production object was written.
 Full evidence: `docs/evidence/change_order_recon_20261130/RESULTS.md`.
+
+## Batch 8 — orders in CareOS but absent from SAP
+
+Snapshot `R2B-20261130-BATCH8-CREATE-V1` released 4 RCB Motor rows / 2 orders / THB 85,786.13 and held all other older orders. Population: 769 charge-driven base orders plus 8 Batch 6 chains across 7 orders = 776 unique orders; 766 are IN_TRANSIT. The stated 94 converted-lead subset did not reproduce: live joins returned 766. Four shadow CSVs passed 56-column readback; three are header-only. No production write. Holds: 1 RCL NonMotor `PAID_PAYMENT_DATE_BLANK`; 5 Motor chains `CHANGE_ORDER_CREATE_ROUTE_EXCLUDED`; 3 NonMotor chains `MISSING_POLICY_OR_QC_UPSTREAM`; 766 IN_TRANSIT. Files, hashes, targets, predicates, samples, and full list: `docs/evidence/batch8_create_20261130/RESULTS.md`. Batch 6 random-20: 1 genuine SAP channel error, 19 over-strict/unproven; no files or live classifier change.

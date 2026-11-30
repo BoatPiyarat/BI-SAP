@@ -1,0 +1,11 @@
+DECLARE sid STRING DEFAULT 'R2B-20261130-BATCH8-CREATE-V1';
+CREATE TEMP TABLE payload AS SELECT CompanyDB,OrderID,OrderItem,InvoiceNo,OrderDate,InsuredID,Title,FirstName,LastName,InsurerCode,InsuranceGroup,InsuranceType,InsuranceProduct,ProductType,PolicyType,Endorse,PolicyDate,PolicyNo,EndorsementNo,ChassisNo,LicensePlate,GrossPremium,StampDuty,VAT,TotalPremium,WHT,TotalEIR,TotalSBT,ProcessingFee,ProcessingFeeVat,ShippingFee,ShippingFeeVat,TotalAmount,Discount,TransactionStatus,SubmissionStatus,ApprovalStatus,PaymentStatus,ExpectedReceived,ActualReceived,InterestThisPeriod,PrincipleThisPeriod,InterestEIRThisPeriod,PrincipleEIRThisPeriod,PaymentDate,Period,TotalPeriods,PendingPayment,PaymentMethod,PaymentChannel,ExpectedDate,RefOrder,RefundAmountBeforeFee,RefundAmountAfterFee,BillingAddress,BatchRunDate FROM `pacific-plating-282708.sap_integration_v3.r2b_recovery_candidate_snapshot` WHERE snapshot_id=sid;
+ASSERT (SELECT COUNT(*) FROM payload)=4 AS 'row count';
+ASSERT (SELECT COUNT(*) FROM (SELECT OrderItem,Period,COUNT(*) n FROM payload GROUP BY 1,2 HAVING n!=1))=0 AS 'grain';
+ASSERT (SELECT COUNT(*) FROM payload WHERE OrderID IS NULL OR NOT REGEXP_CONTAINS(OrderID,r'^L') OR STARTS_WITH(OrderID,'C#'))=0 AS 'plain OrderID';
+ASSERT (SELECT COUNT(*) FROM payload WHERE TransactionStatus NOT IN ('Paid','Pending'))=0 AS 'status';
+ASSERT (SELECT COUNT(*) FROM payload WHERE LENGTH(PolicyNo)>50)=0 AS 'PolicyNo';
+ASSERT (SELECT COUNT(*) FROM payload WHERE LENGTH(OrderDate)!=8 OR SAFE.PARSE_DATE('%d%m%Y',OrderDate) IS NULL OR LENGTH(PolicyDate)!=8 OR SAFE.PARSE_DATE('%d%m%Y',PolicyDate) IS NULL OR LENGTH(PaymentDate)!=8 OR SAFE.PARSE_DATE('%d%m%Y',PaymentDate) IS NULL OR LENGTH(BatchRunDate)!=8 OR SAFE.PARSE_DATE('%d%m%Y',BatchRunDate) IS NULL)=0 AS 'dates';
+ASSERT (SELECT COUNT(*) FROM payload WHERE REGEXP_CONTAINS(TO_JSON_STRING(payload),r':null|:"NULL"'))=0 AS 'null contract';
+ASSERT (SELECT COUNT(*) FROM (SELECT OrderItem,COUNT(*) n,MIN(Period) minp,MAX(Period) maxp,MAX(TotalPeriods) tp FROM payload GROUP BY OrderItem HAVING minp!=1 OR maxp!=tp OR n!=tp))=0 AS 'complete spine';
+SELECT COUNT(*) row_count,COUNT(DISTINCT OrderID) order_count,COUNT(DISTINCT OrderItem) item_count,ROUND(SUM(ActualReceived),2) thb FROM payload;

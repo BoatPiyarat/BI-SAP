@@ -1,3 +1,10 @@
+## 2026-11-30 23:54 ICT — Batch 8 create shadow frozen
+
+- Derived 769 base orders plus 8 Batch 6 chains / 7 replacement orders: 776 unique; 766 IN_TRANSIT. The stated 94 converted-lead subset did not reproduce (live result 766).
+- `R2B-20261130-BATCH8-CREATE-V1` releases 4 RCB Motor rows / 2 orders / THB 85,786.13. Four shadow CSVs passed 56-column readback; three header-only. No production write.
+- Older holds: one RCL NonMotor blank Paid PaymentDate; five change-order Motor chains excluded by live replacement routing; three NonMotor chains missing PolicyNo/upstream readiness.
+- Batch 6 sample-20 found 1 genuine SAP channel error and 19 over-strict/unproven labels. No files or live classifier replacement.
+
 ## 2026-11-30 23:18 ICT — refreshed SAP proves skipped-period Paid files posted nothing
 
 - Claude Code refreshed SAP at 22:51 ICT with `sap-extract-job-9qfqr` plus the loader;
