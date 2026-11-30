@@ -1,5 +1,10 @@
 ## 2026-11-30 — V3-lite W7b cancel flow correction
 
+## 2026-11-30 — R2-B live refresh stopped before export
+
+Refreshed the released PERIOD_PENDING class against current matcher, SAP, cancellation, refund, test, and year evidence. Conserved 242 charges / THB 372,099.98 and documented 162 eligible, 37 cancel-waiting, 36 out-of-year, and 7 refund-evidence dispositions. New money facts triggered the mandatory stop; no candidate rows, gate, shadow file, GCS object, or SAP action occurred.
+
+
 - Made W7 flow classification CareOS-only: replacement links/items plus the existing CareOS-based credit-shell classifier.
 - Removed SAP `RefOrder`, SAP payment channel, and `-V…` suffixes from flow decisions.
 - Rebuilt 16,436 rows; plain cancelled-in-SAP corrected 0→6,957. Expanded fixture, 15 row samples, and four regressions pass. No nightly/interface/scheduler change.

@@ -34,6 +34,10 @@ Final working list: 4,428 obligations = 177 uploaded + 4,115 covered but held + 
 
 # 20_SAP_PROGRESS.md
 
+## 2026-11-30 — Recovery R2-B stopped on refreshed money facts
+
+Current PERIOD_PENDING refresh conserved 242 charges / THB 372,099.98 at 2026-11-30 08:45:15 UTC: 162 eligible / THB 237,896.22; 37 CANCEL_WAITING_ON_PAID / THB 60,694.84; 36 out-of-year drops / THB 60,872.42; and 7 refund-evidence drops / THB 12,636.50. Per the accounting-impact stop rule, no candidate, gate, CSV, GCS write, or SAP upload followed.
+
 ## 2026-11-30 — V3-lite W4 import-result ingestion built; real fixtures pending
 
 Built the standard-library TXT/XLSX parser, dated-prefix GCS loader with LogID-keyed MERGE,

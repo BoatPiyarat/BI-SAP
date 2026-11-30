@@ -1249,3 +1249,7 @@ Finance/Aware must answer InvoiceNo/second-row acceptance, closed-period clampin
 
 ## 2026-11-30 — W7 cancel-reconciliation disposition
 Finance/SAP must decide correction for ACTIVE_IN_SAP, PARTIALLY_CANCELLED and CANCEL_REJECTED items and validate provisional unreversed THB before any interface work. Source snapshot: `recon_cancel_sap_state`, 2026-11-30 02:23:21 UTC.
+
+## 2026-11-30 — R2-B refreshed PERIOD_PENDING money disposition
+
+Owner: Boat / Finance. Acknowledge the refreshed charge-grain disposition before R2-B resumes: 162 eligible / THB 237,896.22; 37 CANCEL_WAITING_ON_PAID / THB 60,694.84; 36 out-of-year drops / THB 60,872.42; 7 refund-evidence drops / THB 12,636.50. Source query timestamp 2026-11-30 08:45:15 UTC; all amounts PROVISIONAL. Confirm the seven refund-evidence rows are excluded from SAP recovery and the 36 year-scope drops follow the canonical year rule.
