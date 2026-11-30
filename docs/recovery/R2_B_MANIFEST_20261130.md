@@ -258,4 +258,24 @@ Full evidence: `docs/evidence/change_order_recon_20261130/RESULTS.md`.
 
 ## Batch 8 — orders in CareOS but absent from SAP
 
-Snapshot `R2B-20261130-BATCH8-CREATE-V1` released 4 RCB Motor rows / 2 orders / THB 85,786.13 and held all other older orders. Population: 769 charge-driven base orders plus 8 Batch 6 chains across 7 orders = 776 unique orders; 766 are IN_TRANSIT. The stated 94 converted-lead subset did not reproduce: live joins returned 766. Four shadow CSVs passed 56-column readback; three are header-only. No production write. Holds: 1 RCL NonMotor `PAID_PAYMENT_DATE_BLANK`; 5 Motor chains `CHANGE_ORDER_CREATE_ROUTE_EXCLUDED`; 3 NonMotor chains `MISSING_POLICY_OR_QC_UPSTREAM`; 766 IN_TRANSIT. Files, hashes, targets, predicates, samples, and full list: `docs/evidence/batch8_create_20261130/RESULTS.md`. Batch 6 random-20: 1 genuine SAP channel error, 19 over-strict/unproven; no files or live classifier change.
+Snapshot `R2B-20261130-BATCH8-CREATE-V1` released 4 RCB Motor rows / 2 orders / THB 85,786.13 and held all other older orders. Population: 769 charge-driven base orders plus 8 Batch 6 chains across 7 orders = 776 unique orders; 766 are IN_TRANSIT. The stated 94 converted-lead subset did not reproduce: live joins returned 766. Four shadow CSVs passed 56-column readback; three are header-only. Holds: 1 RCL NonMotor `PAID_PAYMENT_DATE_BLANK`; 5 Motor chains `CHANGE_ORDER_CREATE_ROUTE_EXCLUDED`; 3 NonMotor chains `MISSING_POLICY_OR_QC_UPSTREAM`; 766 IN_TRANSIT. Files, hashes, targets, predicates, samples, and full list: `docs/evidence/batch8_create_20261130/RESULTS.md`. Batch 6 random-20: 1 genuine SAP channel error, 19 over-strict/unproven; no files or live classifier change.
+
+Claude Code review disposition on 2026-12-01: **NOT UPLOADED**. Orders `L79187725` and
+`L79311844` were charged on 2026-11-30 and all four proposed rows are currently produced by live
+`sap_view.RCB_Motor_process_create`; the normal V2 run will send them. Uploading the recovery file
+would duplicate the create. Mandatory rule for future create recovery batches: exclude every order
+currently produced by the applicable live create view before release. No Batch 8 production object
+was written.
+
+## Group A — `EXTRA_CHARGE_PERIOD_PAID`
+
+**NOT UPLOADED.** Claude Code's period-level comparison against `SAP_LIVE_FULL` data as of
+2026-11-30 22:50 ICT found that the charge-level matcher materially over-reported Group A as
+`NO_SAP_DOC`: 2,238 of 2,426 charges / THB 32,158,898.57 of THB 33.46M are in `(order, period)`
+cells where the sum of all CareOS successful charges equals SAP non-C# Paid ActualReceived within
+THB 10. Approximately 82 charges / THB 303,085 are cells where SAP Paid equals only the already
+matched charges; 61 / THB 566,643 have other differences; 39 / THB 383,017 have SAP Paid greater
+than CareOS; and 6 / THB 46,834 are cells where SAP holds this charge while its sibling is the
+missing charge. These figures are classification evidence, not authorization to upload or an
+accounting-loss statement. Classification work is on branch `v3lite/recovery-b-20261130`, commits
+`88389c9` and `d8393c9`.

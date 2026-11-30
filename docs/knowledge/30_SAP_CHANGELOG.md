@@ -1,3 +1,15 @@
+## 2026-12-01 — Batch 8 and Group A held after Claude Code review
+
+- Did not upload Batch 8 (`R2B-20261130-BATCH8-CREATE-V1`): both orders were charged on
+  2026-11-30 and all 4 rows / THB 85,786.13 are now produced by live
+  `sap_view.RCB_Motor_process_create`; the normal V2 run will send them. Future create recovery
+  batches must exclude orders currently produced by the applicable live create view.
+- Did not upload Group A (`EXTRA_CHARGE_PERIOD_PAID`, 2,426 charges / THB 33.46M). A period-level
+  check against 2026-11-30 22:50 ICT `SAP_LIVE_FULL` found 2,238 charges / THB 32,158,898.57 in
+  cells whose all-successful-CareOS total equals non-C# SAP Paid within THB 10; the charge matcher
+  had misclassified them as missing. Corrected classification work is on
+  `v3lite/recovery-b-20261130` at `88389c9` and `d8393c9`.
+
 ## 2026-11-30 23:54 ICT — Batch 8 create shadow and Batch 6 classification correction
 
 - Froze `R2B-20261130-BATCH8-CREATE-V1`; released 4 gated RCB Motor rows / 2 orders / THB 85,786.13.
