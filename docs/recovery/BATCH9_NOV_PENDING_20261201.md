@@ -110,3 +110,130 @@ Classification totals: 3 `SENDABLE_NOW` / THB 4,523.60; 0 `NEEDS_EARLIER_PERIOD_
 | `INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_BATCH9_20261201.csv` | 10 | 1 | 1 | 1450.28 | `978f20fce2071ebd7629b747d299446b0b2b3c02d9c315f0e13545de452ffb02` |
 
 Both files passed local readback: exactly 56 columns on every row, plain OrderID, UTF-8 without BOM, LF-only line endings, minimal CSV quoting, and target PaymentDate equal to the real charge date in DDMMYYYY.
+
+## Batch 10 — cancelled-change Health replay
+
+Source/query timestamp: 2026-12-01 06:56 ICT. Root cause: all 63 affected Health orders are `current_human_id` values in `careos.cancelled_change_orders`; the live `sap_data_engineer.RCL_HEALTH` orders CTE excludes them with FIX 3 before the downstream interface CTE can see them.
+
+The source replay preserved the current live SQL byte-for-byte except for replacing the one orders predicate with an allow-list of those 63 order IDs. The new-payment replay preserved every live gate and replaced only its `RCL_HEALTH` table reference with `r2b_batch10_rcl_health_src`. Both shadow tables expire after 14 days.
+
+| Source | Live SHA-256 | Replay SHA-256 |
+|---|---|---|
+| `sap_data_engineer.RCL_HEALTH` | `539c320a4c6e8bf187dc2780505c2db31ef4bf6c2bb2a36825484a9fc5a8cbda` | `8a0e79740716e0c62d88f9ec460c8296e04a05ddbb8968a07f9f38119c6cdfe5` |
+| `sap_view.RCL_NonMotor_process_2_newpayment` | `8f937c2b8c5062a4077b23a264c4e45e2b04813f5586857c6c262303e349d280` | `c92706cb6beeec6c899d1aba3798d3d55fd759100eb701ccd7e85afd1e76c5c8` |
+
+Verification: included items have a complete `1..TotalPeriods` spine; SAP-paid periods remain Paid; each Batch 9 target uses the charge `third_party_id`, amount within THB 0.01, real November `DDMMYYYY` date, nonblank method/channel, and a non-credit-shell channel. Whole items were excluded for any additional Pending-to-Paid period or an earlier unfunded Pending period.
+
+### Per-item result
+
+| Order item | Targets period:THB | Result | Rows | Verified targets |
+|---|---|---|---:|---:|
+| `L79599391-1` | 10:1879.2 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L79618922-1` | 10:1329 | INCLUDED | 10 | 1 |
+| `L79654322-1` | 10:2214 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L79675335-1` | 10:1074 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L79678885-1` | 10:1329 | INCLUDED | 10 | 1 |
+| `L79803872-1` | 9:1896,10:1896 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L79887933-1` | 9:1344 | EXCLUDED_OTHER_PERIOD_TO_PAID | 10 | 1 |
+| `L79916978-1` | 7:987.1 | INCLUDED | 10 | 1 |
+| `L79938656-1` | 9:1369.9 | INCLUDED | 10 | 1 |
+| `L79994876-1` | 8:1381 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80002894-1` | 8:1162 | INCLUDED | 10 | 1 |
+| `L80010844-1` | 8:1329 | EXCLUDED_OTHER_PERIOD_TO_PAID | 10 | 1 |
+| `L80035614-1` | 8:1008.75 | INCLUDED | 8 | 1 |
+| `L80035668-1` | 8:1008.75 | INCLUDED | 8 | 1 |
+| `L80095354-1` | 7:2843 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80173294-1` | 7:1896 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80177608-1` | 7:1065.6 | INCLUDED | 10 | 1 |
+| `L80290420-1` | 6:1329 | INCLUDED | 10 | 1 |
+| `L80358654-1` | 5:1335 | INCLUDED | 10 | 1 |
+| `L80373411-1` | 5:1221.5 | INCLUDED | 10 | 1 |
+| `L80417151-1` | 5:959.75 | INCLUDED | 8 | 1 |
+| `L80449452-1` | 5:1162 | INCLUDED | 10 | 1 |
+| `L80458608-1` | 5:1450.28 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80465356-1` | 5:1074.28 | INCLUDED | 10 | 1 |
+| `L80482534-1` | 5:1450.28 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80482546-1` | 5:1450.28 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80516422-1` | 5:1162 | INCLUDED | 10 | 1 |
+| `L80537797-1` | 4:1329 | INCLUDED | 10 | 1 |
+| `L80552297-1` | 4:1329 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80563990-1` | 5:1632.6 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80563991-1` | 4:1360.4,5:1360.4 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80570468-1` | 4:1277.7 | BLOCKED_TARGET_ROW_MISMATCH | 10 | 0 |
+| `L80637895-1` | 4:1162 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80682561-1` | 4:1896 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80710260-1` | 4:993.85 | EXCLUDED_OTHER_PERIOD_TO_PAID | 6 | 1 |
+| `L80720889-1` | 4:1162 | INCLUDED | 10 | 1 |
+| `L80779150-1` | 3:1674.33 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80796724-1` | 3:1480.6 | EXCLUDED_OTHER_PERIOD_TO_PAID | 10 | 1 |
+| `L80797922-1` | 3:1234 | INCLUDED | 10 | 1 |
+| `L80889412-1` | 2:1896 | INCLUDED | 10 | 1 |
+| `L80911334-1` | 3:2843 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80966267-1` | 2:1040.71,3:1040.71 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80989751-1` | 2:1007.14 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L80991345-1` | 2:1476 | INCLUDED | 10 | 1 |
+| `L80995897-1` | 3:1329 | INCLUDED | 10 | 1 |
+| `L80995941-1` | 2:1381 | INCLUDED | 10 | 1 |
+| `L80999413-1` | 2:1350.9 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L81004838-1` | 2:1283.4 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L81004847-1` | 2:1368.9 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L81010407-1` | 2:1090 | INCLUDED | 8 | 1 |
+| `L81019240-1` | 2:1381 | INCLUDED | 10 | 1 |
+| `L81027263-1` | 2:1040.71 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L81033165-1` | 2:1038.25 | INCLUDED | 3 | 1 |
+| `L81034296-1` | 2:928.29 | INCLUDED | 8 | 1 |
+| `L81047984-1` | 2:915 | INCLUDED | 8 | 1 |
+| `L81050039-1` | 2:1539.9 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L81070490-1` | 2:1469 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L81075174-1` | 2:1208.57 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L81093763-1` | 2:4810.6 | BLOCKED_SPINE_GATE | 0 | 0 |
+| `L81103675-1` | 2:1162 | INCLUDED | 10 | 1 |
+| `L81111106-1` | 2:1329 | INCLUDED | 10 | 1 |
+| `L81136374-1` | 2:1896 | INCLUDED | 10 | 1 |
+| `L81141655-1` | 2:555.2 | INCLUDED | 10 | 1 |
+| `L81171918-1` | 2:1381 | INCLUDED | 10 | 1 |
+
+### Exclusions
+
+- `L79599391-1` — BLOCKED_SPINE_GATE.
+- `L79654322-1` — BLOCKED_SPINE_GATE.
+- `L79675335-1` — BLOCKED_SPINE_GATE.
+- `L79803872-1` — BLOCKED_SPINE_GATE.
+- `L79887933-1` — EXCLUDED_OTHER_PERIOD_TO_PAID; non-target Period 5 would become Paid on `01112026`; earlier Pending period has no Batch 9 charge.
+- `L79994876-1` — BLOCKED_SPINE_GATE.
+- `L80010844-1` — EXCLUDED_OTHER_PERIOD_TO_PAID; non-target Period 4 would become Paid on `01112026`; earlier Pending period has no Batch 9 charge.
+- `L80095354-1` — BLOCKED_SPINE_GATE.
+- `L80173294-1` — BLOCKED_SPINE_GATE.
+- `L80458608-1` — BLOCKED_SPINE_GATE.
+- `L80482534-1` — BLOCKED_SPINE_GATE.
+- `L80482546-1` — BLOCKED_SPINE_GATE.
+- `L80552297-1` — BLOCKED_SPINE_GATE.
+- `L80563990-1` — BLOCKED_SPINE_GATE.
+- `L80563991-1` — BLOCKED_SPINE_GATE.
+- `L80570468-1` — BLOCKED_TARGET_ROW_MISMATCH: target Period 4 live PaymentDate is `08112026`, not the real charge date `09112026`; non-target Periods 2 and 3 would also become Paid; earlier Pending period has no Batch 9 charge.
+- `L80637895-1` — BLOCKED_SPINE_GATE.
+- `L80682561-1` — BLOCKED_SPINE_GATE.
+- `L80710260-1` — EXCLUDED_OTHER_PERIOD_TO_PAID; non-target Periods 2 and 3 would become Paid on `01112026`; earlier Pending period has no Batch 9 charge.
+- `L80779150-1` — BLOCKED_SPINE_GATE.
+- `L80796724-1` — EXCLUDED_OTHER_PERIOD_TO_PAID; non-target Period 2 would become Paid on `01112026`; earlier Pending period has no Batch 9 charge.
+- `L80911334-1` — BLOCKED_SPINE_GATE.
+- `L80966267-1` — BLOCKED_SPINE_GATE.
+- `L80989751-1` — BLOCKED_SPINE_GATE.
+- `L80999413-1` — BLOCKED_SPINE_GATE.
+- `L81004838-1` — BLOCKED_SPINE_GATE.
+- `L81004847-1` — BLOCKED_SPINE_GATE.
+- `L81027263-1` — BLOCKED_SPINE_GATE.
+- `L81050039-1` — BLOCKED_SPINE_GATE.
+- `L81070490-1` — BLOCKED_SPINE_GATE.
+- `L81075174-1` — BLOCKED_SPINE_GATE.
+- `L81093763-1` — BLOCKED_SPINE_GATE.
+
+### Batch 10 shadow manifest
+
+| File | Rows | Items | New postings | THB | SHA-256 |
+|---|---:|---:|---:|---:|---|
+| `INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_BATCH10_20261201.csv` | 301 | 32 | 32 | 38986.37 | `fa0455a3bcff93c6c89b32517798e2037fef8e439256a2d3969da11da4430500` |
+| `INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_BATCH10A_TEST_20261201.csv` | 30 | 3 | 3 | 3645.10 | `269a40d27330b63d626738608d30a438a5e702104c06e4b3c8e98345dc44d611` |
+| `INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_BATCH10B_20261201.csv` | 271 | 29 | 29 | 35341.27 | `cd52eb1a2bd3319a64226978a4857a6f714efc2a68ee48a91f51abc7209b1a41` |
+
+All three files passed 56-column readback, plain OrderID, UTF-8 without BOM, LF-only line endings, minimal CSV quoting, and `OrderItem, Period` ordering. No production GCS path or live object was changed.

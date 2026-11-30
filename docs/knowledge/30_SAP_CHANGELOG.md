@@ -1,3 +1,9 @@
+## 2026-12-01 06:56 ICT — Batch 10 Health replay shadows
+
+- Captured current live hashes for `sap_data_engineer.RCL_HEALTH` and `sap_view.RCL_NonMotor_process_2_newpayment`; materialized 14-day-expiring Batch 10 replay, validation, and export tables in `sap_integration_v3`.
+- Released 32 complete-spine items / 301 rows / 32 exact November postings / THB 38,986.37. Preserved all unchanged live gates and excluded whole items for spine failure, target mismatch, or any additional Pending-to-Paid period.
+- Wrote full, three-item TEST, and REST files only under the local Batch 9 shadow folder. No upload, live replacement, deploy, or push.
+
 ## 2026-12-01 — Batch 8 and Group A held after Claude Code review
 
 - Did not upload Batch 8 (`R2B-20261130-BATCH8-CREATE-V1`): both orders were charged on

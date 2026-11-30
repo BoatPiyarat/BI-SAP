@@ -1,3 +1,9 @@
+## 2026-12-01 06:56 ICT — Batch 10 Health replay shadows complete
+
+- Confirmed the 63 affected Health orders are excluded by the current live `RCL_HEALTH` FIX 3 cancelled-change predicate. Replayed the current live SQL with only that predicate scoped to the 63 orders, then replayed the current live NonMotor new-payment SQL with only its source reference changed.
+- Expiring `r2b_batch10_*` shadows release 32 items / 301 rows / 32 November postings / THB 38,986.37. Twenty-seven items remain blocked by the unchanged complete-spine gate, one by target-row mismatch, and four because another SAP-Pending period would also become Paid.
+- Three local-only 56-column shadow CSVs passed readback. No production GCS write, live-object replacement, deploy, or push occurred. Details: `docs/recovery/BATCH9_NOV_PENDING_20261201.md` §Batch 10.
+
 ## 2026-11-30 23:54 ICT — Batch 8 create shadow frozen
 
 - Derived 769 base orders plus 8 Batch 6 chains / 7 replacement orders: 776 unique; 766 IN_TRANSIT. The stated 94 converted-lead subset did not reproduce (live result 766).
