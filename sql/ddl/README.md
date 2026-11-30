@@ -127,3 +127,5 @@ Operator-only Scenario 1 fallback artifacts (no GCS write):
 - `096_v3_business_flow_activation_readiness.sql` — read-only nine-population activation matrix;
   preserves authoritative numbering only for Scenarios 1-3, exposes latest durable evidence and
   human fallback per named flow, and centralizes fail-closed scheduler blockers. Apply after 095.
+
+| 121_r2b_batch2_manual_recovery_snapshot.sql | R2-B Batch 2 shadow manifest; immutable candidate/hold rows reuse DDL 120 tables under a new snapshot ID |

@@ -1,3 +1,6 @@
+## 2026-11-30 18:55 ICT — R2-B Batch 2 manual charge-driven snapshot and shadow files
+- DDL 121 and snapshot `R2B-20261130-BATCH2-V1` conserve 89 items (87 uncovered plus two Motor retries). Three cancel-waiting Motor items released as 15 rows / 4 postings / THB 8,849.27; 86 items are explicit holds. Canonical proof passed and four partitioned shadow files were SHA-256 verified. No production interface write. See `docs/recovery/R2_B_MANIFEST_20261130.md`.
+
 ## 2026-11-30 — R2-B V3 shadow ready
 
 Immutable V3 has the same 827 rows and two holds as V2. Proof: 91 eligible + 5 cancel-waiting new postings are all 11/2026; 579 + 30 mirrored Paid rows have zero SAP field diffs. Two gated V3 shadow files are recorded in the manifest. No production upload.

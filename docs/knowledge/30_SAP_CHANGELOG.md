@@ -1,3 +1,6 @@
+## 2026-11-30 — R2-B Batch 2 manual recovery
+- Added/deployed DDL 121 manifest, froze `R2B-20261130-BATCH2-V1`, ran the 56-column gate/proof, and wrote four shadow-only Batch 2 CSV partitions. Released 3 items; held 86 with explicit codes. No `gs://interface-file/**` write.
+
 ## 2026-11-30 18:18:39 ICT — R2-B eligible V3 uploaded by Claude Code under Boat authorization
 
 Under Boat's explicit authorization, “create the interface files and put them in the bucket,”
