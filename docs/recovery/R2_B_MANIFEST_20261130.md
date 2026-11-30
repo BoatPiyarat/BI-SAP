@@ -218,3 +218,18 @@ use the same 56-column positional contract as the latest production cancel expor
 `L80884707-V1`, `L80902268-1`, `L81014600-V1`, `L81025989-1`, `L81035692-V1`,
 `L81109735-V1`, `L81188264-V1`, `L81233557-V1`, `L81235267-1`, `L81254614-M1`,
 `L81254614-V1`, `L81257867-M1`, `L81259711-V1`.
+
+## Batch 6 — changed orders
+
+Step A deployed and built `sap_integration_v3.recon_change_order_sap_state` for 2026-09-01
+through 2026-11-30. November contains 765 CareOS item chains; 144 are strictly fully reflected,
+621 are not fully reflected, and 26 of those are `IN_TRANSIT`. Snapshot
+`R2B-20261130-BATCH6-CHANGE-V1` holds all 77 November missing-new-item chains: 57
+`REPLACEMENT_ITEM_NOT_MAPPED`, 7 `LIVE_V2_NO_ROW_FUNDING_NOT_PROVEN`, 1
+`RCL_ROUTE_EXCLUDED_FROM_RCB04`, and 12 missing-and-`IN_TRANSIT`.
+
+No payload row passed. Two zero-row exact-56-column files were written only under
+`gs://rcb-bronze-zone/SAP/recovery_shadow/20261130/`, each with SHA-256
+`85dbbfb6d580d73b9a9cc611c8601a77c3692316a40521978a3de8d1085eb256`. Their names use steps
+02 and 08 so cancel-change sorts before RCL credit-shell Paid. No production object was written.
+Full evidence: `docs/evidence/change_order_recon_20261130/RESULTS.md`.
