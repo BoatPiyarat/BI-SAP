@@ -87,6 +87,15 @@ Reconstructed completed review tied to the artifact commit timestamp. Independen
 
 ﻿# REVIEW_QUEUE.md — asynchronous mutual review
 
+## RQ-20261130-2250-r2b-batch6-change-orders
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commits `a545771` + `161e4d0`; deployed change-order reconciliation, immutable Batch 6 hold/manifest snapshot, two header-only shadow CSVs, and evidence/status records.
+Opened: 2026-11-30T22:50:15+07:00
+
+Request: verify CareOS-only W7b chain derivation; November old/new SAP state and conservative item-owned funding semantics; the 765-chain matrix and 26-item IN_TRANSIT list; seven live V2 producer intersections; zero released rows; all 77 missing-new-item hold dispositions; exact 56-column header-only files, hashes, filename ordering, and recommended targets. Confirm RCL-routed `L81175178-1` was excluded from RCB 04, no invented row or M1 fanout occurred, and no `gs://interface-file/**` write occurred.
+
 ## RQ-20261130-1940-r2b-batch5-cancel-recovery
 Status: OPEN
 Reviewer: Claude Code
