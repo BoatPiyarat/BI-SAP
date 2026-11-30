@@ -1,3 +1,9 @@
+## 2026-11-30 — V3-lite W7b cancel flow correction
+
+- Made W7 flow classification CareOS-only: replacement links/items plus the existing CareOS-based credit-shell classifier.
+- Removed SAP `RefOrder`, SAP payment channel, and `-V…` suffixes from flow decisions.
+- Rebuilt 16,436 rows; plain cancelled-in-SAP corrected 0→6,957. Expanded fixture, 15 row samples, and four regressions pass. No nightly/interface/scheduler change.
+
 ## 2026-11-30 — V3-lite W7 cancel reconciliation
 
 Deployed new DDL 119 read-only-source reconciliation objects and manually built 16,436 cancelled order-item rows. Customer-free fixture and four named regressions pass. No interface file or scheduler wiring.

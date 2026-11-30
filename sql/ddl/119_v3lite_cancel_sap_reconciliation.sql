@@ -27,6 +27,21 @@ BEGIN
   FROM `pacific-plating-282708.sap_integration_v3.stg_order_dim` d
   WHERE d.is_cancelled_effective
     AND (DATE(d.cancel_time_effective,'Asia/Bangkok') BETWEEN p_from AND p_to OR d.cancel_time_effective IS NULL);
+  CREATE TEMP TABLE _careos_replacement AS
+  SELECT c.order_item,
+    ARRAY_AGG(DISTINCT noi.human_id IGNORE NULLS ORDER BY noi.human_id) replacement_order_items,
+    COUNT(DISTINCT l.current_human_id) replacement_order_count,
+    COUNTIF(cr.routing_decision IN ('ROUTE_RCB_CREDITSHELL','ROUTE_RCL_CREDIT_SHELL'))>0
+      replacement_paid_by_credit_shell
+  FROM _cancelled c
+  JOIN `pacific-plating-282708.careos.cancelled_change_orders` l
+    ON l.old_human_id=c.order_id
+  LEFT JOIN `pacific-plating-282708.careos.careos_order_items` noi
+    ON noi.human_id=CONCAT(l.current_human_id,SUBSTR(c.order_item,LENGTH(c.order_id)+1))
+  LEFT JOIN `pacific-plating-282708.sap_integration_v3.vw_creditshell_flow_classification` cr
+    ON cr.order_id=l.current_human_id AND cr.order_item=noi.human_id
+  WHERE l.current_human_id IS NOT NULL
+  GROUP BY c.order_item;
   CREATE TEMP TABLE _sap AS
   SELECT U_OrderItem order_item,DocEntry,SAFE_CAST(U_Period AS INT64) period,TransactionStatus status,
     CAST(U_ActualReceived AS NUMERIC) amount,TotalPeriods,PaymentChannel,RefOrder
@@ -40,8 +55,7 @@ BEGIN
     ARRAY_AGG(DISTINCT IF(STARTS_WITH(status,'Cancelled'),period,NULL) IGNORE NULLS) cancel_periods,
     COUNT(*) n_sap,COUNTIF(status IN ('Paid','Pending')) active_rows,
     ANY_VALUE(TotalPeriods HAVING MAX DocEntry) total_periods,
-    ANY_VALUE(PaymentChannel HAVING MAX DocEntry) payment_option,
-    MAX(IF(STARTS_WITH(status,'Cancelled'),RefOrder,NULL)) superseding
+    ANY_VALUE(PaymentChannel HAVING MAX DocEntry) payment_option
   FROM _sap GROUP BY order_item;
   CREATE TEMP TABLE _err AS
   SELECT order_item,
@@ -65,8 +79,8 @@ BEGIN
   WHERE order_item IS NOT NULL GROUP BY order_id;
   CREATE TEMP TABLE _out AS
   SELECT c.order_id,c.order_item,c.cancel_date_ict,c.cancel_basis,
-    CASE WHEN r.superseding IS NOT NULL OR REGEXP_CONTAINS(c.order_item,r'-V[0-9]*$') THEN 'CHANGE_ORDER_CANCEL'
-      WHEN UPPER(IFNULL(r.payment_option,'')) LIKE '%CREDIT%SHELL%' THEN 'CREDIT_SHELL_REPLACEMENT'
+    CASE WHEN cr.replacement_paid_by_credit_shell THEN 'CREDIT_SHELL_REPLACEMENT'
+      WHEN cr.replacement_order_count>0 THEN 'CHANGE_ORDER_CANCEL'
       ELSE 'PLAIN_CANCEL' END flow,
     r.payment_option,r.total_periods,IFNULL(r.paid_periods,[]) paid_periods,r.paid_amount paid_amount_sap,
     IFNULL(r.cancel_docs,[]) sap_cancel_docentries,
@@ -81,11 +95,14 @@ BEGIN
     ARRAY(SELECT flag FROM UNNEST([
       IF(c.cancel_date_ict IS NULL,'CANCEL_DATE_MISSING',NULL),
       IF(EXISTS(SELECT 1 FROM `pacific-plating-282708.sap_integration_v3.recon_charge_sap_match` m WHERE m.order_id=c.order_id AND m.match_status='NO_SAP_DOC') AND EXISTS(SELECT 1 FROM _sap s WHERE s.order_item=c.order_item AND s.status='Pending'),'PAID_NOT_POSTED_BEFORE_CANCEL',NULL),
-      IF(r.superseding IS NOT NULL,'CHANGE_ORDER_CHAIN',NULL),
+      IF(cr.replacement_order_count>0,'CHANGE_ORDER_CHAIN',NULL),
       IF(EXISTS(SELECT 1 FROM _sap s WHERE s.order_item=c.order_item AND STARTS_WITH(s.status,'Cancelled') AND (s.amount<0 OR s.RefOrder IS NOT NULL)),'REFUND_PRESENT',NULL)
     ]) flag WHERE flag IS NOT NULL) flags,
-    r.superseding superseding_order_item,v_snapshot_ts source_snapshot_ts
-  FROM _cancelled c LEFT JOIN _roll r USING(order_item) LEFT JOIN _err e USING(order_item) LEFT JOIN _err_order eo USING(order_id);
+    IF(ARRAY_LENGTH(IFNULL(cr.replacement_order_items,[]))=1,cr.replacement_order_items[OFFSET(0)],NULL)
+      superseding_order_item,v_snapshot_ts source_snapshot_ts
+  FROM _cancelled c LEFT JOIN _roll r USING(order_item)
+  LEFT JOIN _careos_replacement cr USING(order_item)
+  LEFT JOIN _err e USING(order_item) LEFT JOIN _err_order eo USING(order_id);
   ASSERT NOT EXISTS(SELECT order_item FROM _out GROUP BY order_item HAVING COUNT(*)!=1) AS 'cancel item grain violated';
   BEGIN TRANSACTION;
     DELETE FROM `pacific-plating-282708.sap_integration_v3.recon_cancel_sap_state` WHERE TRUE;

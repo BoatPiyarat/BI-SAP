@@ -1,3 +1,7 @@
+## 2026-11-30 — V3-lite W7b CareOS-only cancel flow classification
+
+Replaced the W7 procedure's SAP `RefOrder`/payment-channel and `-V…` suffix flow inference with CareOS old→current change-order evidence and the existing CareOS-based credit-shell classifier. The manual 2026 rebuild conserved 16,436 items. `PLAIN_CANCEL × CANCELLED_IN_SAP` corrected from 0 to 6,957; `CHANGE_ORDER_CANCEL × CANCELLED_IN_SAP` corrected from 16,171 to 1,537; `CREDIT_SHELL_REPLACEMENT × CANCELLED_IN_SAP` is 7,677. Fifteen row-level samples, the four required regressions, the expanded customer-free fixture, and the static guard pass. No nightly wiring, interface file, source-data write, or scheduler change.
+
 ## 2026-11-30 — V3-lite W6 chain-health checker built; full current PASS pending
 
 Deployed new `sap_integration_v3.sp_check_v3_chain_health` from DDL 115 after a 0-byte dry-run. The procedure checks the exact retained DTS config, 26-hour freshness of `expected_state` and `sap_mirror_state`, and period-rule coverage now and 72 hours ahead. The verifier dry-run was 8,365,999,090 bytes and remained below the 20 GiB cap.
