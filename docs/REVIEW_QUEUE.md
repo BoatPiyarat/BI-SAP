@@ -87,6 +87,15 @@ Reconstructed completed review tied to the artifact commit timestamp. Independen
 
 ﻿# REVIEW_QUEUE.md — asynchronous mutual review
 
+## RQ-20261130-1940-r2b-batch5-cancel-recovery
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commits `268f943` + `62a3368`; immutable Batch 5 cancel snapshot/holds, canonical gate, four shadow CSVs, durable/file manifest, and status records. Request: `5038c7f`.
+Opened: 2026-11-30T19:40:00+07:00
+
+Request: verify the refreshed 79-item boundary, exclusion of all four `CANCEL_REJECTED` items, exact live `sap_view` predicate citations, two released Motor cancel rows, accepted C# precedent matching, 56-column positional contract, full-spine and zero-existing-C# gates, 77 hold dispositions, exact four-file hashes and production routing recommendations. Confirm no `gs://interface-file/**` write and that Batch 2 remains `REJECTED_BY_REVIEW`.
+
 Canonical queue governed by `docs/AGENT_REVIEW_PROTOCOL.md`. Newest request first. Do not delete
 review history; link the completed review and record its verdict.
 
