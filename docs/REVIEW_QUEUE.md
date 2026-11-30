@@ -1,3 +1,12 @@
+## RQ-20261130-2358-r2b-batch8-create
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commits `d6bb2d2` + `a0dafac`; Batch 8 immutable create snapshot/holds, four shadow CSVs, canonical gate/readback, population evidence, and Batch 6 random-20 correction.
+Opened: 2026-11-30T23:58:17+07:00
+
+Request: verify the 769 charge-driven base + 8-chain/7-order Batch 6 union; 776-order conservation; 766-order IN_TRANSIT list; non-reproduction of the supplied 94 subset; exact live create/upstream predicates; two released RCB Motor orders / four rows / THB 85,786.13; whole-item RCL blank-PaymentDate hold; eight Batch 6 chain holds; optional NULL normalization; exact four 56-column files, hashes, and recommended targets. Recheck the deterministic 20-chain verdict (1 genuine channel error, 11 normalized channel-spelling comparisons, 8 funding/channel-unproven) and confirm no production interface write or live classifier replacement.
+
 ## RQ-20261130-1857-r2b-batch2-manual-recovery
 Status: OPEN
 Reviewer: Claude Code
