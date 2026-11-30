@@ -1,20 +1,31 @@
 # R2-B manifest — 2026-11-30
 
-State: **STOPPED_NEW_MONEY_FACT**. No CSV was created and nothing was written to GCS or SAP.
+State: **PARTIAL_SHADOW_WRITTEN; NO SAP UPLOAD**. Snapshot `R2B-20261130-PARTIAL-V2` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`; holds are in `r2b_recovery_candidate_hold`. Source/gate timestamp: 2026-11-30 09:57 UTC. No object was written to `gs://interface-file/**` and no SAP upload was performed.
 
-Source: `sap_integration_v3.recovery_missing_charge_class`, `recon_charge_sap_match`, `SAP_LIVE_FULL`, `recon_cancel_sap_state`, CareOS order-item/refund evidence. Query timestamp: 2026-11-30 08:45:15 UTC.
+## Valid gated shadow files
 
-| File | Rows | THB | SHA-256 |
-|---|---:|---:|---|
-| None | 0 | 0.00 | n/a |
+| File | Rows | Items | THB (item grain) | SHA-256 |
+|---|---:|---:|---:|---|
+| `INSURANCE_RCL_02_NEWPAYMENT_RECOVERY_R2B_ELIGIBLE_NONMOTOR_20261130_V2_000000000000.csv` | 777 | 90 | 134,918.30 | `f28aab10d09ac7f67792622c2ed19fff7930477e84916b25d3e6bc3fc5d2facb` |
+| `INSURANCE_RCL_02_NEWPAYMENT_RECOVERY_R2B_CANCEL_WAITING_20261130_V2_000000000000.csv` | 50 | 5 | 9,914.20 | `db59b318f56a65a03a5834ac544e3330f5e18f3f6bf7366c87bb2355e28b9f66` |
 
-| Disposition | Charges | THB | Reason |
-|---|---:|---:|---|
-| ELIGIBLE | 162 | 237,896.22 | Await continuation after money-fact review. |
-| CANCEL_WAITING_ON_PAID | 37 | 60,694.84 | Cancelled item must receive and acknowledge Paid before cancel. |
-| DROP_OUT_OF_YEAR_SCOPE | 36 | 60,872.42 | Date basis before 2026. |
-| DROP_REFUND_EVIDENCE | 7 | 12,636.50 | CareOS refund record exists for the transaction. |
+Prefix: `gs://rcb-bronze-zone/SAP/recovery_shadow/20261130/`.
 
-Gate: **NOT RUN** because the accounting-impact stop occurred before exact immutable candidate rows existed. PaymentDate before/after the 2026-12-01 14:00 ICT close was therefore not assigned.
+PaymentDate: built before the 2026-12-01 14:00 ICT lock, so the newly paid target period uses the real CarePay charge date. If rebuilt/sent after that lock, this snapshot must not be reused; a separately reviewed snapshot must use `01122026` under `vw_sap_period_lock_rule`.
 
-Operator continuation after Boat/Finance acknowledges the refreshed money dispositions: build exact RCL Motor and NonMotor new-payment snapshots, assign real charge date before close or `01122026` after close according to `vw_sap_period_lock_rule`, run the canonical 56-column gate, then write only `RECOVERY_` files to `gs://rcb-bronze-zone/SAP/recovery_shadow/20261130/`. Do not write `gs://interface-file` and do not upload to SAP.
+Samples (order item only; no customer names): eligible `L78105678-1`, `L78839451-1`, `L78944102-1`, `L78996772-1`, `L79023040-1`; cancel-waiting `L78532486-1`, `L79536764-1`, `L79603084-1`, `L79865548-1`, `L79996868-1`.
+
+## Gate result and holds
+
+Canonical 56-column gate PASS for the two files above: unique `(OrderItem,Period)`, complete `1..TotalPeriods` spine, normalized Paid/Pending vocabulary, required identifiers/codes, date parsing, PolicyNo length, route isolation, exact positional projection, and item conservation. Two covered Motor eligible items (THB 4,706.30) were held in full with `INCOMPLETE_SPINE`: `L80339419-V1`, `L80471924-V1`. They are not in any valid CSV.
+
+Three header-only objects from the fail-closed V1 attempt remain under the same shadow prefix (719 bytes each; zero data rows; SHA-256 `85dbbfb6d580d73b9a9496d9e478e38f8125a7bd7036250117aa5630f7d3102f`). They are failed artifacts, not deliverables, and were not deleted because deletion was not authorized.
+
+## Operator send steps — not executed
+
+1. Obtain Class-A review PASS for this exact commit, snapshot ID, hashes, and objects.
+2. Confirm the period-lock decision is still the pre-lock rule; after 2026-12-01 14:00 ICT, stop and rebuild/review with `01122026`.
+3. Read back each object and match row count, SHA-256, 56-column header, and five sampled order items to this manifest.
+4. Send the eligible file first. Wait for item-level SAP Paid acknowledgement; do not infer acknowledgement from file pickup or file-level success.
+5. Send the cancel-waiting Paid file only under the approved Paid-before-Cancelled sequence. Wait for direct Paid acknowledgement before deriving any Cancelled payload.
+6. Never copy these files to `gs://interface-file/**`; use the separately approved SAP operator path only. No step above was executed in this session.

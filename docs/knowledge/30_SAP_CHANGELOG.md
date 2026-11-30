@@ -1,3 +1,8 @@
+## 2026-11-30 — R2-B Step 1 partial immutable shadow
+
+- Deployed new DDL 120 snapshot/hold tables and froze the reviewed-view subset under `R2B-20261130-PARTIAL-V2`.
+- Gate released two NonMotor shadow files (827 rows across 95 items); held both covered Motor items for incomplete spines. No production path or SAP action.
+
 ## 2026-11-30 — V3-lite W7b cancel flow correction
 
 ## 2026-11-30 — R2-B live refresh stopped before export

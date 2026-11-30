@@ -1,3 +1,9 @@
+## 2026-11-30 — R2-B Step 1 partial shadow complete
+
+- New DDL 120 deployed two v3 immutable snapshot/hold tables. Snapshot `R2B-20261130-PARTIAL-V2` released 90 eligible NonMotor items (777 rows, THB 134,918.30) and 5 cancel-waiting NonMotor items (50 rows, THB 9,914.20); two Motor items (THB 4,706.30) are held `INCOMPLETE_SPINE`.
+- Two exact 56-column CSVs were written only to `gs://rcb-bronze-zone/SAP/recovery_shadow/20261130/` and read back with SHA-256 verification. No SAP upload and no `gs://interface-file/**` write.
+- Three zero-row/header-only V1 attempt objects remain as explicitly non-deliverable shadow residue; deletion was not authorized. Canonical details and hashes: `docs/recovery/R2_B_MANIFEST_20261130.md`.
+
 ## 2026-11-30 — V3-lite W7b CareOS-only cancel flow classification
 
 Replaced the W7 procedure's SAP `RefOrder`/payment-channel and `-V…` suffix flow inference with CareOS old→current change-order evidence and the existing CareOS-based credit-shell classifier. The manual 2026 rebuild conserved 16,436 items. `PLAIN_CANCEL × CANCELLED_IN_SAP` corrected from 0 to 6,957; `CHANGE_ORDER_CANCEL × CANCELLED_IN_SAP` corrected from 16,171 to 1,537; `CREDIT_SHELL_REPLACEMENT × CANCELLED_IN_SAP` is 7,677. Fifteen row-level samples, the four required regressions, the expanded customer-free fixture, and the static guard pass. No nightly wiring, interface file, source-data write, or scheduler change.
