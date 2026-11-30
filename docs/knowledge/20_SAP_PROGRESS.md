@@ -1,3 +1,7 @@
+## 2026-11-30 — R2-B V3 shadow ready
+
+Immutable V3 has the same 827 rows and two holds as V2. Proof: 91 eligible + 5 cancel-waiting new postings are all 11/2026; 579 + 30 mirrored Paid rows have zero SAP field diffs. Two gated V3 shadow files are recorded in the manifest. No production upload.
+
 ## 2026-11-30 — R2-B Step 2 uncovered diagnosis
 
 - Exactly 87 item-grain omissions reconcile: 27 cancellation-filter omissions (7 Motor, 20 NonMotor) and 60 reviewed eligibility/upstream-spine-chain omissions (1 Motor, 59 NonMotor).

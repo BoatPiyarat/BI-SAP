@@ -1,31 +1,34 @@
 # R2-B manifest — 2026-11-30
 
-State: **PARTIAL_SHADOW_WRITTEN; NO SAP UPLOAD**. Snapshot `R2B-20261130-PARTIAL-V2` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`; holds are in `r2b_recovery_candidate_hold`. Source/gate timestamp: 2026-11-30 09:57 UTC. No object was written to `gs://interface-file/**` and no SAP upload was performed.
+State: **PARTIAL_V3_SHADOW_WRITTEN; NO SAP UPLOAD**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2. No `gs://interface-file/**` write.
 
-## Valid gated shadow files
+## Valid gated V3 shadow files
 
-| File | Rows | Items | THB (item grain) | SHA-256 |
-|---|---:|---:|---:|---|
-| `INSURANCE_RCL_02_NEWPAYMENT_RECOVERY_R2B_ELIGIBLE_NONMOTOR_20261130_V2_000000000000.csv` | 777 | 90 | 134,918.30 | `f28aab10d09ac7f67792622c2ed19fff7930477e84916b25d3e6bc3fc5d2facb` |
-| `INSURANCE_RCL_02_NEWPAYMENT_RECOVERY_R2B_CANCEL_WAITING_20261130_V2_000000000000.csv` | 50 | 5 | 9,914.20 | `db59b318f56a65a03a5834ac544e3330f5e18f3f6bf7366c87bb2355e28b9f66` |
+| File | Rows | New postings | Items | THB (item grain) | SHA-256 |
+|---|---:|---:|---:|---:|---|
+| `INSURANCE_RCL_02_NEWPAYMENT_RECOVERY_R2B_ELIGIBLE_NONMOTOR_20261130_V3_000000000000.csv` | 777 | 91 | 90 | 134,918.30 | `b0a19be95eb4a71e88388b3ceb03920038821ceab836a479aa417e3ad76a8b7b` |
+| `INSURANCE_RCL_02_NEWPAYMENT_RECOVERY_R2B_CANCEL_WAITING_20261130_V3_000000000000.csv` | 50 | 5 | 5 | 9,914.20 | `5525d97a24461ea0bd82f269473fb3ee54163253594d0df4029048ed0dd2bd9e` |
 
 Prefix: `gs://rcb-bronze-zone/SAP/recovery_shadow/20261130/`.
 
-PaymentDate: built before the 2026-12-01 14:00 ICT lock, so the newly paid target period uses the real CarePay charge date. If rebuilt/sent after that lock, this snapshot must not be reused; a separately reviewed snapshot must use `01122026` under `vw_sap_period_lock_rule`.
+New postings retain the CarePay date in snapshot-only `real_charge_date` and use the live `vw_sap_period_lock_rule`: a real date outside the active open month is clamped to its first day (`01112026` at build time). Mirrored Paid rows use SAP InvoiceNo, PaymentDate, and ActualReceived verbatim. The audit column is not in either CSV.
 
-Samples (order item only; no customer names): eligible `L78105678-1`, `L78839451-1`, `L78944102-1`, `L78996772-1`, `L79023040-1`; cancel-waiting `L78532486-1`, `L79536764-1`, `L79603084-1`, `L79865548-1`, `L79996868-1`.
+## Proof and gate
 
-## Gate result and holds
+`sql/operator/20261130_verify_r2b_partial_snapshot_v3.sql` ran through the cost wrapper (dry-run 99,680,252 bytes).
 
-Canonical 56-column gate PASS for the two files above: unique `(OrderItem,Period)`, complete `1..TotalPeriods` spine, normalized Paid/Pending vocabulary, required identifiers/codes, date parsing, PolicyNo length, route isolation, exact positional projection, and item conservation. Two covered Motor eligible items (THB 4,706.30) were held in full with `INCOMPLETE_SPINE`: `L80339419-V1`, `L80471924-V1`. They are not in any valid CSV.
+| Disposition | New postings | PaymentDate month | Mirrored rows | InvoiceNo diffs | PaymentDate diffs | ActualReceived diffs |
+|---|---:|---|---:|---:|---:|---:|
+| ELIGIBLE | 91 | 11/2026 | 579 | 0 | 0 | 0 |
+| CANCEL_WAITING_ON_PAID | 5 | 11/2026 | 30 | 0 | 0 | 0 |
 
-Three header-only objects from the fail-closed V1 attempt remain under the same shadow prefix (719 bytes each; zero data rows; SHA-256 `85dbbfb6d580d73b9a9496d9e478e38f8125a7bd7036250117aa5630f7d3102f`). They are failed artifacts, not deliverables, and were not deleted because deletion was not authorized.
+Canonical gate PASS: exact explicit 56-column order; unique `(OrderItem,Period)`; complete `1..TotalPeriods` spines; Paid/Pending only; required identifiers/codes; parseable DDMMYYYY dates; PolicyNo length; no SQL/literal NULL required values; population and holds conserved. Two Motor items remain held `INCOMPLETE_SPINE` (THB 4,706.30).
 
-## Operator send steps — not executed
+## Recommended production targets — not written
 
-1. Obtain Class-A review PASS for this exact commit, snapshot ID, hashes, and objects.
-2. Confirm the period-lock decision is still the pre-lock rule; after 2026-12-01 14:00 ICT, stop and rebuild/review with `01122026`.
-3. Read back each object and match row count, SHA-256, 56-column header, and five sampled order items to this manifest.
-4. Send the eligible file first. Wait for item-level SAP Paid acknowledgement; do not infer acknowledgement from file pickup or file-level success.
-5. Send the cancel-waiting Paid file only under the approved Paid-before-Cancelled sequence. Wait for direct Paid acknowledgement before deriving any Cancelled payload.
-6. Never copy these files to `gs://interface-file/**`; use the separately approved SAP operator path only. No step above was executed in this session.
+- `gs://interface-file/RCB_NONMOTOR/INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_R2B_ELIGIBLE_20261130_V3.csv`
+- `gs://interface-file/RCB_NONMOTOR/INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_R2B_CANCEL_WAITING_20261130_V3.csv`
+
+Evidence: live `rcb-nonmotor-order-payment-sap-bucket-1` revision 519 is active with `extract_and_store`; the deployed inventory maps NonMotor step 04 to `RCL_NonMotor_process_2_newpayment` in `RCB_NONMOTOR`. Recorded precedents are `gs://interface-file/RCB_NONMOTOR/INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_20260725.csv` and recovery `gs://interface-file/RCB_MOTOR/INSURANCE_RCB_01_CREATE_RECOVERY_20260930_232138.csv` (`docs/knowledge/30_SAP_CHANGELOG.md`). The live source bundle returned 403, so the conclusion uses live config plus recorded produced objects.
+
+Byte comparison with the real September recovery CSV: production and both V3 files are UTF-8 without BOM, LF-only, header plus 56 columns on every row, with standard minimal CSV quoting. Claude Code must verify this commit/snapshot/hashes before upload, send eligible first, and await item-level Paid acknowledgement before cancel-waiting sequencing. Codex did not upload to production.

@@ -1,3 +1,7 @@
+## 2026-11-30 — R2-B V3 closed-period correction
+
+Built immutable R2B-20261130-PARTIAL-V3 with unchanged V2 population/holds. All 96 new postings use November; 609 mirrored Paid rows have zero InvoiceNo/PaymentDate/ActualReceived diffs. Gate passed; two V3 files went only to the shadow prefix. No production write.
+
 ## 2026-11-30 — R2-B uncovered population diagnosed
 
 - Classified all 87 reviewed-view omissions into cancellation-filter (27) and eligibility/upstream-spine-chain (60) predicate families, with exact live predicate citations and samples.

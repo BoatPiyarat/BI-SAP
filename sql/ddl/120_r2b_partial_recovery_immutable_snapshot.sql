@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS `pacific-plating-282708.sap_integration_v3.r2b_recove
   BillingAddress STRING,BatchRunDate STRING,payload_hash STRING NOT NULL,built_at TIMESTAMP NOT NULL
 ) CLUSTER BY snapshot_id,disposition,route,OrderItem;
 
+ALTER TABLE `pacific-plating-282708.sap_integration_v3.r2b_recovery_candidate_snapshot`
+ADD COLUMN IF NOT EXISTS real_charge_date DATE OPTIONS(description='Audit only: real CarePay charge date for a newly posted period; excluded from the 56-column CSV');
+
 CREATE TABLE IF NOT EXISTS `pacific-plating-282708.sap_integration_v3.r2b_recovery_candidate_hold` (
   snapshot_id STRING NOT NULL,disposition STRING NOT NULL,route STRING NOT NULL,
   charge_id STRING NOT NULL,order_item STRING NOT NULL,source_amount_thb NUMERIC NOT NULL,
