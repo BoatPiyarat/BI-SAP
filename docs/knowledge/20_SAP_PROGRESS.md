@@ -5053,3 +5053,6 @@ NO_SAP_DOC), and L81246044 now passes both exact matches (THB 9,986.82 split acr
 THB 57.39 → 2622933). Ambiguous multi-charge periods improved from 63.6204% to 6.2214%, but still
 exceed the 5% stop threshold; nightly wiring remains blocked. Evidence:
 `docs/evidence/charge_level_recon_20261129/RESULTS.md`.
+
+## 2026-11-30 — recovery R1
+DDL 118 built `recovery_missing_charge_class`; 3,167 rows at 2026-11-30 02:12:43 UTC. R2 is blocked pending review/Boat. W5 DTS `v3_sap_ledger_load` (`6b13f3f3-0000-2e0b-b336-883d24fcfd2c`) runs daily 14:20 UTC / 21:20 ICT under deploy OK W5.

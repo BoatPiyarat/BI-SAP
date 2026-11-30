@@ -1243,3 +1243,6 @@ Owner: Boat / Finance / SAP. Read-only SAP_LIVE_FULL evidence at 2026-11-30 04:5
 documents and ฿70,321.75 excess duplicate amount (฿140,643.50 gross across the duplicate groups).
 C# reversal-side rows were excluded. Decide the accounting/SAP correction; W3c intentionally does
 not fix these postings. See docs/FINDINGS_SAP_DUPLICATE_PAID_DOCS_20261130.md.
+
+## 2026-11-30 — missing-charge recovery R1 Finance disposition
+Finance/Aware must answer InvoiceNo/second-row acceptance, closed-period clamping confirmation, refunded/double-paid treatment, and duplicate-QR disposition before R2. Source: `recovery_missing_charge_class`, 2026-11-30 02:12:43 UTC.

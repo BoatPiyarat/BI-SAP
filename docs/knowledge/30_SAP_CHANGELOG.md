@@ -1,3 +1,7 @@
+## 2026-11-30 — V3-lite W5 scheduler and recovery R1
+
+Recorded Claude Code-created DTS scheduled query `v3_sap_ledger_load` (`6b13f3f3-0000-2e0b-b336-883d24fcfd2c`), daily 14:20 UTC / 21:20 ICT, calling `sp_load_sap_ledger`, under Boat deploy OK W5. Recovery R1 deployed new DDL 118 objects and classified 3,167 charge gaps; no interface file.
+
 ## 2026-11-30 05:27 ICT — W6 chain-health procedure deployed, automation gated
 
 - Added and deployed new `sp_check_v3_chain_health`; it fails on the exact DTS config's latest error, either retained state table older than 26 hours, or missing period coverage now/72 hours ahead.
