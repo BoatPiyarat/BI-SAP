@@ -1,3 +1,12 @@
+## RQ-20261130-1307-v3lite-w7b-cancel-flow
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `a75e896`; deployed CareOS-only W7 flow classification, rebuilt evidence, expanded fixture/static guard, and updated operator report.
+Opened: 2026-11-30T13:07:25+07:00
+
+Request: verify that flow depends only on CareOS old→current replacement evidence and the CareOS-based credit-shell classifier; SAP C# rows, SAP RefOrder/payment channel, and `-V…` suffixes must not classify flow. Confirm 16,436-row conservation, the before/after flow × state matrix, five row samples per flow, all four named regressions, and that no nightly/interface/scheduler mutation occurred.
+
 ## RQ-20261130-0533-v3lite-w6-chain-health
 Status: OPEN
 Reviewer: Claude Code
