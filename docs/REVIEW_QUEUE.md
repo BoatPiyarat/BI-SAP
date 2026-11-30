@@ -1,3 +1,12 @@
+## RQ-20261201-0658-r2b-batch10-health-replay
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `b992b8e`; exact-current-live Health replay, expiring `r2b_batch10_*` evidence tables, three local-only shadow CSVs, canonical 56-column readback, and customer-free report.
+Opened: 2026-12-01T06:58:58+07:00
+
+Request: verify the two captured live hashes and single-change replays; 63-order/64-item boundary; unchanged spine/cancelled/no-refund/PaymentDate/BillingAddress/InsuranceProduct gates; 32 included items / 301 rows / 32 November postings / THB 38,986.37; 27 spine-gate blocks, one target-row mismatch, and four other-period exclusions; exact three-file counts/hashes and proof that no production GCS/live object/push occurred.
+
 ## RQ-20261201-0636-r2b-batch9-nov-pending
 Status: OPEN
 Reviewer: Claude Code
