@@ -1,3 +1,14 @@
+## 2026-11-30 18:18:39 ICT — R2-B eligible V3 uploaded by Claude Code under Boat authorization
+
+Under Boat's explicit authorization, “create the interface files and put them in the bucket,”
+Claude Code independently verified and copied the eligible V3 file to
+`gs://interface-file/RCB_NONMOTOR/INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_R2B_ELIGIBLE_20261130_V3.csv`.
+The verified source SHA-256 was `b0a19be95eb4a71e88388b3ceb03920038821ceab836a479aa417e3ad76a8b7b`.
+Evidence: 91 new postings (90 at PaymentDate `01112026`, one at `29112026`), 579 mirrored rows
+with zero InvoiceNo/PaymentDate/ActualReceived diffs, and every new posting equalled a
+`NO_SAP_DOC` charge amount. One new row differs from SAP's pending expected amount. The
+cancel-waiting V3 file was not uploaded.
+
 ## 2026-11-30 — R2-B V3 closed-period correction
 
 Built immutable R2B-20261130-PARTIAL-V3 with unchanged V2 population/holds. All 96 new postings use November; 609 mirrored Paid rows have zero InvoiceNo/PaymentDate/ActualReceived diffs. Gate passed; two V3 files went only to the shadow prefix. No production write.
