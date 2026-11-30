@@ -1,3 +1,12 @@
+## RQ-20261130-1857-r2b-batch2-manual-recovery
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `1e06ee2`; DDL 121, immutable Batch 2 snapshot/holds, canonical proof, four partitioned shadow CSVs, durable/file manifest, and recovery status records.
+Opened: 2026-11-30T18:57:20+07:00
+
+Request: verify the exact 89-item conservation boundary (87 uncovered plus two Motor retries), non-C# SAP-row 56-column base preservation, item-level hold precedence, InvoiceNo/payment precedent derivation, November period clamp, exact four-file hashes and production routing recommendations, zero mirrored field differences, and every new posting's equality to a `NO_SAP_DOC` charge. Confirm no `gs://interface-file/**` write and no Batch 3/4 work.
+
 ## RQ-20261130-1307-v3lite-w7b-cancel-flow
 Status: OPEN
 Reviewer: Claude Code
