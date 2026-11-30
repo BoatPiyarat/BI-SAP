@@ -98,3 +98,82 @@ All four shadow objects are under `gs://rcb-bronze-zone/SAP/recovery_shadow/2026
 No `INCOMPLETE_SPINE`, `SAME_PERIOD_SECOND_CHARGE`, `REFUND_EVIDENCE`, `TEST_CUSTOMER`, `OUT_OF_YEAR_SCOPE`, or `NO_CHANNEL_PRECEDENT` holds remained in the authorized 89-item boundary. `PRE_EXPORT_GATE` is whole-item quarantine for an existing SAP base row that fails the canonical required-value/status/date/PolicyNo rules; SAP static values were not invented or repaired. Both requested Motor retries are now held `MULTI_DOC_PERIOD`, not their earlier `INCOMPLETE_SPINE` classification.
 
 Canonical gate and proof query `sql/operator/20261130_verify_r2b_batch2_snapshot.sql` dry-ran at 8,234,373,415 bytes and passed: exact 56-column exports; 15 rows / 3 items; unique `(OrderItem,Period)`; complete spines; Paid/Pending vocabulary; 4 new postings totaling THB 8,849.27, all in 11/2026 and all equal to a `NO_SAP_DOC` charge amount; 3 mirrored SAP Paid rows with zero InvoiceNo, PaymentDate, or ActualReceived differences.
+
+
+## Batch 5 — manual cancellation recovery
+
+Snapshot `R2B-20261130-BATCH5-CANCEL-V1` was frozen after refreshing
+`recon_cancel_sap_state` for 2026-01-01..2026-11-30. Refresh job
+`bqjob_r1c77750ea493c5c0_000001a22c69804b_1` completed successfully. The refreshed scope conserved
+79 items: 73 `ACTIVE_IN_SAP` and 6 `PARTIALLY_CANCELLED`; the 4 `CANCEL_REJECTED` items were
+excluded because Paid must post first.
+
+Live legacy definitions were read from `sap_view.INFORMATION_SCHEMA.VIEWS` at
+**2026-11-30 19:22:28 ICT**, job `bqjob_r13d045333b2eca94_000001a22c6813a4_1`:
+
+- `sap_view.RCB_Motor_process_2_cancel_new` requires item `cancel_time` in 2026, zero prior C# or
+  Cancelled evidence, no Test name, a complete `1..TotalPeriods` spine, Paid period 1, only
+  Paid/Pending predecessors, consistent EIR, and no CareOS-successful/SAP-Pending period.
+- `sap_view.RCL_Motor_process_3_cancel` requires non-null item `cancel_time`, `TotalPeriods > 1`,
+  non-RCB channel, no prior RCL C#/Cancelled item, and excludes `_2`, `_X`, 2023, and 2024 rows.
+- `sap_view.RCB_NonMotor_process_2_cancel` is currently a change-order **new active order** create
+  path (`is_cancelled IS NOT TRUE` and `cancel_time IS NULL`), not a cancellation producer; it
+  therefore cannot emit these cancelled items.
+
+The manual builder records the failed predicate as a hold code. Items cancelled on 2026-11-28 or
+later are `IN_TRANSIT` and left to the nightly V2 run. Older items fail closed for an existing C#
+row, unresolved change chain, or Paid-before-cancel dependency. Only two older items have zero C#
+rows, a complete one-document spine, valid Paid predecessor, known refund values, and accepted C#
+precedent for the same RCB/RCL × Motor × M1 class.
+
+### Shadow files
+
+| Shadow file | Rows | Items | THB reversed | SHA-256 | Recommended production target |
+|---|---:|---:|---:|---|---|
+| `INSURANCE_RCB_02_RCB_MOTOR_PROCESS_2_CANCEL_NEW_RECOVERY_R2B_BATCH5_20261130_000000000000.csv` | 1 | 1 | 645.21 | `a9a56fccaf3d4b18b107db3335ac413e22332f01d16fe7731583fd7415d38f4e` | `gs://interface-file/RCB_MOTOR/INSURANCE_RCB_02_RCB_MOTOR_PROCESS_2_CANCEL_NEW_RECOVERY_R2B_BATCH5_20261130.csv` |
+| `INSURANCE_RCB_07_RCL_MOTOR_PROCESS_3_CANCEL_RECOVERY_R2B_BATCH5_20261130_000000000000.csv` | 1 | 1 | 645.21 | `83d9886a51c22d1c8b025ac91cabad554bdcbc92d8d67a4b5836dd2c4406a6c0` | `gs://interface-file/RCB_MOTOR/INSURANCE_RCB_07_RCL_MOTOR_PROCESS_3_CANCEL_RECOVERY_R2B_BATCH5_20261130.csv` |
+| `INSURANCE_RCB_02_RCB_NONMOTOR_PROCESS_2_CANCEL_RECOVERY_R2B_BATCH5_20261130_000000000000.csv` | 0 | 0 | 0.00 | `85dbbfb6d580d73b9a9cc611c8601a77c3692316a40521978a3de8d1085eb256` | `gs://interface-file/RCB_NONMOTOR/INSURANCE_RCB_02_RCB_NONMOTOR_PROCESS_2_CANCEL_RECOVERY_R2B_BATCH5_20261130.csv` |
+| `INSURANCE_RCL_03_RCL_NONMOTOR_CANCEL_RECOVERY_R2B_BATCH5_20261130_000000000000.csv` | 0 | 0 | 0.00 | `85dbbfb6d580d73b9a9cc611c8601a77c3692316a40521978a3de8d1085eb256` | `gs://interface-file/RCB_NONMOTOR/INSURANCE_RCL_03_RCL_NONMOTOR_CANCEL_RECOVERY_R2B_BATCH5_20261130.csv` |
+
+All objects are under `gs://rcb-bronze-zone/SAP/recovery_shadow/20261130/`. The two zero-row files
+contain the exact 56-column header. No `gs://interface-file/**` object was written.
+
+Released rows are `L79919650-M1` (RCB Motor plain cancel) and `L78637687-M1` (RCL Motor change-order
+cancel), each Period 1/1 and THB 645.21. Their OrderID values are `C#L79919650` and
+`C#L78637687`; InsurerCode is file form `7` / `31`; refund columns are proven zero. Canonical gate
+job `bqjob_r5476a4bf061433f1_000001a22c72ff6f_1` passed exact grain, full spine, status/date/
+PolicyNo/required-value rules, and zero existing-C# intersection.
+
+### Holds
+
+| Hold code | Items | Three sample order items |
+|---|---:|---|
+| `CHANGE_ORDER_CHAIN_UNRESOLVED` | 9 | `L77754975-1`, `L79449910-M1`, `L79449910-V1` |
+| `EXISTING_C_ROWS` | 18 | `L73808892-V1`, `L78008785-V1`, `L78864006-V1` |
+| `IN_TRANSIT` | 48 | `L77741605-V1`, `L78077884-1`, `L78576486-1` |
+| `PAID_NOT_POSTED_BEFORE_CANCEL` | 2 | `L78532486-1`, `L81027263-1` |
+
+No item reached `REFUND_AMOUNT_UNKNOWN`, `MUST_END_AT_TOTALPERIOD`, `MULTI_DOC_PERIOD`,
+`PREDECESSOR_STATUS_INVALID`, or `NO_PROVEN_PRECEDENT`; those gates remain enforced by the builder.
+
+### Accepted precedent evidence
+
+Direct `SAP_LIVE_FULL` query job `bqjob_r749fe5d09c730f0e_000001a22c762b24_1` found accepted C#
+rows in all six RCB/RCL × suffix classes within the same 79-item cohort. Relevant M1 precedents:
+RCB 3 rows/items through DocEntry 2627434 (`L79603486-M1`, `L81255724-M1`, `L81257867-M1`);
+RCL 1 row/item through DocEntry 2627422 (`L81254614-M1`). The released rows copy the real SAP
+predecessor shape, change only the reviewed cancel fields, preserve the complete period spine, and
+use the same 56-column positional contract as the latest production cancel exports.
+
+### In-transit list (48)
+
+`L77741605-V1`, `L78077884-1`, `L78576486-1`, `L78847217-V1`, `L78874074-V1`,
+`L78918044-V1`, `L78942284-1`, `L79155212-V1`, `L79171335-1`, `L79190445-1`,
+`L79202900-1`, `L79203188-1`, `L79228911-V1`, `L79263915-V1`, `L79354214-1`,
+`L79663281-1`, `L79895495-V1`, `L80059201-1`, `L80309804-1`, `L80332115-1`,
+`L80358657-1`, `L80358659-1`, `L80373876-V1`, `L80418668-1`, `L80452573-1`,
+`L80572382-V1`, `L80640822-V1`, `L80663602-V1`, `L80768797-1`, `L80776327-1`,
+`L80776329-1`, `L80821425-1`, `L80826118-1`, `L80827056-1`, `L80867725-1`,
+`L80884707-V1`, `L80902268-1`, `L81014600-V1`, `L81025989-1`, `L81035692-V1`,
+`L81109735-V1`, `L81188264-V1`, `L81233557-V1`, `L81235267-1`, `L81254614-M1`,
+`L81254614-V1`, `L81257867-M1`, `L81259711-V1`.

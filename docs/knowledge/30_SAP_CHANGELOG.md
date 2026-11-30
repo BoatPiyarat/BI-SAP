@@ -1,3 +1,9 @@
+## 2026-11-30 19:38 ICT — R2-B Batch 5 manual cancel shadows
+
+- Refreshed the 2026 cancel reconciliation and froze a 79-item immutable Batch 5 disposition.
+- Released 2 validated Motor cancel rows totaling THB 1,290.42; held 77 items with explicit codes, including 48 left to the nightly V2 run as `IN_TRANSIT`.
+- Wrote and hash-verified four CSV partitions only under the recovery shadow prefix. No production upload.
+
 ## 2026-11-30 19:15 ICT — R2-B pickup recorded; Batch 2 cancel-waiting rejected
 
 - Recorded SAP download acknowledgement for the Batch 1 eligible file; import LogID/result remains

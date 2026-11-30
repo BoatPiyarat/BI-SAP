@@ -1,3 +1,9 @@
+## 2026-11-30 19:38 ICT — R2-B Batch 5 cancel shadows frozen
+
+- Refreshed W7 through job `bqjob_r1c77750ea493c5c0_000001a22c69804b_1`; 79 active/partial items conserved. Frozen snapshot `R2B-20261130-BATCH5-CANCEL-V1` releases 2 Motor items / 2 rows / THB 1,290.42 and holds 77 items: 48 in transit, 18 existing C#, 9 unresolved change chains, and 2 Paid-before-cancel.
+- Canonical gate passed; four route-partitioned shadow CSVs were read back and SHA-256 verified. No production interface write. Live cancel definitions were captured from `INFORMATION_SCHEMA.VIEWS` at 19:22:28 ICT.
+- Details, exact files, holds, precedents, and the full in-transit list are in `docs/recovery/R2_B_MANIFEST_20261130.md`.
+
 ## 2026-11-30 19:15 ICT — R2-B SAP pickup acknowledged; Batch 2 rejected
 
 - SAP's `DOWNLOAD_GCS_FILE Status: success` email confirms pickup of the Batch 1 eligible file at
