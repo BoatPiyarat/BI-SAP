@@ -1,3 +1,14 @@
+## 2026-11-30 19:15 ICT — R2-B SAP pickup acknowledged; Batch 2 rejected
+
+- SAP's `DOWNLOAD_GCS_FILE Status: success` email confirms pickup of the Batch 1 eligible file at
+  19:15 ICT. The import LogID/result remains pending; pickup is not acceptance or posting proof.
+- Claude Code review marked the only non-empty Batch 2 file `REJECTED_BY_REVIEW`. Its three Motor
+  items (`L78026438-V1`, `L78633176-V1`, `L78816080-V1`) already have complete C# cancellation
+  coverage in `SAP_LIVE_FULL` (6/3/6 documents). Uploading the 4 proposed Paid postings totaling
+  THB 8,849.27 would re-book revenue on cancelled orders.
+- Future cancel-waiting builds must exclude a whole item when any matching C# row exists and must
+  prove a zero C# intersection before the canonical gate can pass.
+
 ## 2026-11-30 18:55 ICT — R2-B Batch 2 manual charge-driven snapshot and shadow files
 - DDL 121 and snapshot `R2B-20261130-BATCH2-V1` conserve 89 items (87 uncovered plus two Motor retries). Three cancel-waiting Motor items released as 15 rows / 4 postings / THB 8,849.27; 86 items are explicit holds. Canonical proof passed and four partitioned shadow files were SHA-256 verified. No production interface write. See `docs/recovery/R2_B_MANIFEST_20261130.md`.
 

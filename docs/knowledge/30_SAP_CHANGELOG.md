@@ -1,3 +1,13 @@
+## 2026-11-30 19:15 ICT — R2-B pickup recorded; Batch 2 cancel-waiting rejected
+
+- Recorded SAP download acknowledgement for the Batch 1 eligible file; import LogID/result remains
+  pending and no SAP acceptance/posting is claimed.
+- Marked the Batch 2 cancel-waiting Motor file `REJECTED_BY_REVIEW`: all three items already have
+  complete C# cancellation coverage (6/3/6 documents), so its 4 Paid postings / THB 8,849.27 must
+  not be uploaded.
+- Added the fail-closed rule that every future cancel-waiting build excludes whole items with any
+  existing C# row and proves zero intersection before its canonical pre-export gate.
+
 ## 2026-11-30 — R2-B Batch 2 manual recovery
 - Added/deployed DDL 121 manifest, froze `R2B-20261130-BATCH2-V1`, ran the 56-column gate/proof, and wrote four shadow-only Batch 2 CSV partitions. Released 3 items; held 86 with explicit codes. No `gs://interface-file/**` write.
 

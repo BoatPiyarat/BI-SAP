@@ -1,6 +1,29 @@
 # R2-B manifest — 2026-11-30
 
-State: **ELIGIBLE_V3_UPLOADED; CANCEL_WAITING_V3 NOT UPLOADED**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2.
+State: **ELIGIBLE_V3 DOWNLOADED BY SAP; IMPORT RESULT PENDING; BATCH2 CANCEL-WAITING REJECTED_BY_REVIEW**. Snapshot `R2B-20261130-PARTIAL-V3` is immutable in `sap_integration_v3.r2b_recovery_candidate_snapshot`. Build/export: 2026-11-30 10:56 UTC. Population and two holds are unchanged from V2.
+
+## SAP pickup acknowledgement — 2026-11-30 19:15 ICT
+
+SAP downloaded the Batch 1 eligible production file. Evidence is the email subject
+`DOWNLOAD_GCS_FILE Status: success` naming
+`RCB_NONMOTOR/INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_R2B_ELIGIBLE_20261130_V3.csv`.
+This proves pickup only. The SAP import LogID/result is still pending; no row is claimed imported,
+posted, or accepted yet.
+
+## Batch 2 review rejection — do not upload
+
+Claude Code review rejected the only non-empty Batch 2 file, the cancel-waiting Motor payload for
+`L78026438-V1`, `L78633176-V1`, and `L78816080-V1` (4 proposed new postings, THB 8,849.27).
+`sap_integration_v2.SAP_LIVE_FULL` already contains C# cancellation documents for every period of
+all three items: 6, 3, and 6 cancel documents respectively. These items are already cancelled in
+SAP and are not waiting for Paid. Posting the proposed Paid rows would re-book revenue on cancelled
+orders. The file disposition is **REJECTED_BY_REVIEW** and it must not be uploaded:
+
+`INSURANCE_RCB_04_RCL_MOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_R2B_BATCH2_CANCEL_WAITING_MOTOR_20261130_000000000000.csv`
+
+Mandatory rule for every future cancel-waiting build: exclude the complete order item when any
+matching C# row already exists in `SAP_LIVE_FULL`; do not release it as cancel-waiting. A candidate
+builder must prove zero such intersections before its canonical pre-export gate can pass.
 
 ## Authorized eligible-file upload — 2026-11-30 18:18:39 ICT
 
