@@ -1,3 +1,12 @@
+## RQ-20261201-0636-r2b-batch9-nov-pending
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `674a290`; Batch 9 diagnosis, expiring `r2b_batch9_*` evidence tables, two local-only shadow CSVs, canonical 56-column readback, and customer-free report.
+Opened: 2026-12-01T06:36:42+07:00
+
+Request: verify the LogID 23915 live-shape diagnosis; 69-charge conservation; exact PRE_EXPORT_GATE and MULTI_DOC_PERIOD evidence; 3 SENDABLE_NOW / THB 4,523.60 versus 66 BLOCKED / THB 93,809.55; the two corrected Motor retry row sets; blockers for the two IsRCL-error items; exact filenames, counts, hashes, and proof that no production GCS/live object/push occurred.
+
 ## RQ-20261201-0106-v3lite-w3d-matcher-v2
 Status: OPEN
 Reviewer: Claude Code
