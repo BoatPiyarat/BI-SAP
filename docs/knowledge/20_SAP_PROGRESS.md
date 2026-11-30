@@ -5056,3 +5056,6 @@ exceed the 5% stop threshold; nightly wiring remains blocked. Evidence:
 
 ## 2026-11-30 — recovery R1
 DDL 118 built `recovery_missing_charge_class`; 3,167 rows at 2026-11-30 02:12:43 UTC. R2 is blocked pending review/Boat. W5 DTS `v3_sap_ledger_load` (`6b13f3f3-0000-2e0b-b336-883d24fcfd2c`) runs daily 14:20 UTC / 21:20 ICT under deploy OK W5.
+
+## 2026-11-30 — W7 cancel reconciliation
+DDL 119 new objects built manually for 2026: 16,436 item rows at 2026-11-30 02:23:21 UTC. Fixture and four task regressions pass; nightly wiring remains separate.

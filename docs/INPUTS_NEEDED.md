@@ -1246,3 +1246,6 @@ not fix these postings. See docs/FINDINGS_SAP_DUPLICATE_PAID_DOCS_20261130.md.
 
 ## 2026-11-30 — missing-charge recovery R1 Finance disposition
 Finance/Aware must answer InvoiceNo/second-row acceptance, closed-period clamping confirmation, refunded/double-paid treatment, and duplicate-QR disposition before R2. Source: `recovery_missing_charge_class`, 2026-11-30 02:12:43 UTC.
+
+## 2026-11-30 — W7 cancel-reconciliation disposition
+Finance/SAP must decide correction for ACTIVE_IN_SAP, PARTIALLY_CANCELLED and CANCEL_REJECTED items and validate provisional unreversed THB before any interface work. Source snapshot: `recon_cancel_sap_state`, 2026-11-30 02:23:21 UTC.
