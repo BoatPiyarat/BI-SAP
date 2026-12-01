@@ -1,3 +1,8 @@
+## 2026-12-01 — Batch 19 November sweep complete
+
+- Re-checked 155 post-exclusion `NO_SAP_DOC` charges from the 06:35:01 UTC matcher snapshot against current `SAP_LIVE_FULL`: 125 are now covered by exact Paid InvoiceNo or order Paid totals.
+- Released 12 RCB create orders in two local-only files: 14 rows / THB 164,615.22. Four create checks are held; one existing order is THB 3,288 short and is Aware/Accounting-only; 12 RCL charges remain outside this lane.
+- Only expiring `r2b_batch19_*` tables and untracked local payloads were created. No upload, live replacement, deploy, push, or authentication login. Details: `docs/recovery/BATCH19_20261201.md`.
 ## 2026-12-01 08:31 ICT — Batch 11 Jan–Oct RCL Pending classified fail-closed
 
 - Frozen 181 charges / 176 items / THB 282,864.24 in new 14-day-expiring `r2b_batch11_*` tables; 122 skipped-period charges are isolated from every clean candidate.

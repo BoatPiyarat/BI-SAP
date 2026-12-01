@@ -1,3 +1,8 @@
+## 2026-12-01 — Batch 19 November sweep shadows
+
+- Re-checked the November `NO_SAP_DOC` population against current SAP and removed 125 already-covered charges after excluding the parallel Batch 17 lane.
+- Built two local-only RCB create recovery files for 12 orders / 14 rows / THB 164,615.22; retained four explicit create holds, one Aware/Accounting short-paid order, and 12 RCL residual charges.
+- Added only expiring `r2b_batch19_*` tables plus docs/script source; no upload, live replacement, deploy, push, or auth login.
 ## 2026-12-01 08:31 ICT — Batch 11 RCL Pending shadows
 
 - Classified 181 Jan–Oct RCL NO_SAP_DOC charges against SAP Pending state and created only new expiring `r2b_batch11_*` evidence tables.
