@@ -1,3 +1,12 @@
+## RQ-20261201-0826-r2b-batch11-rcl-pending
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `01b74be`; Batch 11 Jan–Oct RCL Pending classification, exact-current-live NonMotor replay, expiring `r2b_batch11_*` evidence tables, customer-free local hold evidence, and Batch 11B spine diagnosis.
+Opened: 2026-12-01T08:26:45+07:00
+
+Request: verify the 181-charge / 176-item / THB 282,864.24 boundary; seven class×route totals; 122-charge skipped hold; exact Health-only replay and zero releasable result; Motor predicate absence; all 27 Batch 10 spine failures as duplicate non-cancelled Period-1 SAP documents; five genuine additional periods / four items; header-only clean file; and the explicit no-PII reason the 56-column Batch11B payload was withheld. Confirm no production GCS/live-object/push mutation.
+
 ## RQ-20261201-0658-r2b-batch10-health-replay
 Status: OPEN
 Reviewer: Claude Code
