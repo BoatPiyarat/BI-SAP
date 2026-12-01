@@ -1,3 +1,11 @@
+## RQ-20261201-1409-r2b-batch19-nov-sweep
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `dba63fc`; Batch 19 November charge sweep, current-SAP re-check, expiring `r2b_batch19_*` evidence tables, two local-only 56-column RCB create files, short-paid handoff, and customer-free residual report.
+Opened: 2026-12-01T14:09:02+07:00
+
+Request: verify the 155-charge post-exclusion conservation; 54 exact-Invoice Paid and 71 order-covered drops; exact seven-order Batch 17 exclusion boundary; 12 released RCB orders / 14 rows / THB 164,615.22; four create holds including corrected cancellation and upstream-no-emit gates; the one THB 3,288 short-paid existing order; 12 RCL residual charges; exact two hashes and 56-column readback; and proof that no payload, upload, live replacement, deploy, push, or auth login occurred.
 ## RQ-20261201-0826-r2b-batch11-rcl-pending
 Status: OPEN
 Reviewer: Claude Code
