@@ -1,3 +1,9 @@
+# 2026-12-01 18:38 ICT — W7c isolated reconciliation v2
+
+- Added DDL 124 with new cancel/change reconciliation `_v2` outputs reading matcher v2; retained the already-live missing-charge `_v2` from DDL 123.
+- Corrected cancel counting so v1-partial items remain partial and every other SAP item with a `C#` row is done; 71 shared items changed to `CANCELLED_IN_SAP` in the manual build.
+- Ran all three isolated v2 procedures and recorded v1/v2 distributions, difference reasons, scheduling impact, and rollback. No scheduler, existing consumer/object, interface path, deploy replacement, push, or auth login.
+
 # 2026-12-01 — Batch 20 final November sweep
 
 - Built three final local-only 56-column shadows: RCL Motor new-payment plus RCL Motor/NonMotor create, totaling 18 new postings / THB 35,263.75.

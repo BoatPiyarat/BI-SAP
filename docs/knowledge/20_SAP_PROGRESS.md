@@ -1,3 +1,9 @@
+# 2026-12-01 18:38 ICT — W7c isolated reconciliation v2 complete
+
+- DDL 124 created only new cancel/change `_v2` procedures and tables; the existing missing-charge `_v2` procedure was inspected and run without replacement. No scheduler, consumer, interface, or v1 object changed.
+- All three `_v2` procedures ran once. Cancel v2 has 16,513 rows and corrects 71 shared items with existing SAP `C#` rows to `CANCELLED_IN_SAP`; partial-cancel precedence is unchanged. Change-order v2 has 2,161 chains; missing-charge v2 has 1,463 charges for 2026-01-01..2026-12-01.
+- V1/v2 snapshot and matcher differences, job IDs, scheduling effect, and rollback are in `docs/deploy/2026-12-01_v3lite_w7c_v2.md`. Counts are reconciliation classifications, not accounting-loss figures.
+
 # 2026-12-01 — Batch 20 final November sweep
 
 - Final shadow set: one RCL Motor new-payment file plus RCL Motor/NonMotor create files; 128 rows, 17 items, 18 new postings, THB 35,263.75. Exact manifest and 36-line residual disposition: `docs/recovery/BATCH20_20261201.md`.
