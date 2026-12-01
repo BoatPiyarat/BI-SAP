@@ -1,3 +1,10 @@
+## 2026-12-01 — Batch 15 recovery shadows
+
+- Added reproducible Batch 15 A/B/C shadow builders and customer-free evidence.
+- A/B are November-dated 56-column payloads; C is explicitly HOLD with the live December clamp.
+- Verified zero current live-view output for all requested RCB Motor change-order chains; no D payload generated.
+- No production upload, live-object change, push, or authentication flow.
+
 ## 2026-11-30 20:17 ICT — R2-B SAP import/download and authorized upload update
 
 - SAP recorded Batch 1 eligible Upload LogID `23915`, status `success`, at 19:31 ICT; row-level

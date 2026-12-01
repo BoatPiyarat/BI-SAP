@@ -1,3 +1,7 @@
+## 2026-12-01 — Batch 15 shadow recovery
+
+Built untracked 56-column Batch 15 A/B payloads and a separate Jan–Oct clamped HOLD payload using only expiring `r2b_batch15_*` objects. Current RCB Motor cancel/change/credit-shell views emit no rows for the four requested change-order chains, so no D file was created. No upload, deploy, auth flow, push, or production mutation. See `docs/recovery/BATCH15_20261201.md`.
+
 ## 2026-11-30 19:38 ICT — R2-B Batch 5 cancel shadows frozen
 
 - Refreshed W7 through job `bqjob_r1c77750ea493c5c0_000001a22c69804b_1`; 79 active/partial items conserved. Frozen snapshot `R2B-20261130-BATCH5-CANCEL-V1` releases 2 Motor items / 2 rows / THB 1,290.42 and holds 77 items: 48 in transit, 18 existing C#, 9 unresolved change chains, and 2 Paid-before-cancel.
