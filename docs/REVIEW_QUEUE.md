@@ -1,3 +1,11 @@
+## RQ-20261201-1842-v3lite-w7c-recon-v2
+Status: OPEN
+Reviewer: Claude Code
+Class: A
+Artifact: commit `1e53c08`; isolated W7c cancel/change reconciliation v2 objects, one-time builds of all three matcher-v2 ad-hoc procedures, v1/v2 distributions, difference reasons, scheduling impact, and rollback.
+Opened: 2026-12-01T18:42:33+07:00
+
+Request: verify DDL 124 preserves v1 logic except matcher-v2 sources and the explicit cancel counting fixes; `PARTIALLY_CANCELLED` retains v1 precedence, and no item with a SAP `C#` row remains ACTIVE/REJECTED/NOT_IN_SAP. Verify the 16,436→16,513 cancel comparison, 71 shared-item W7 transitions, 2,130→2,161 change-chain comparison, 3,167→1,463 missing-charge comparison with differing windows/snapshots, exact job IDs/costs, and rollback. Confirm only new `_v2` objects were created/called and no scheduler, existing object, interface/GCS path, auth login, push, or customer name was involved.
 ## RQ-20261201-1409-r2b-batch19-nov-sweep
 Status: OPEN
 Reviewer: Claude Code
