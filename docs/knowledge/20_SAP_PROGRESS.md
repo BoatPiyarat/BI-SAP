@@ -1,3 +1,8 @@
+# 2026-12-01 — Batch 20 final November sweep
+
+- Final shadow set: one RCL Motor new-payment file plus RCL Motor/NonMotor create files; 128 rows, 17 items, 18 new postings, THB 35,263.75. Exact manifest and 36-line residual disposition: `docs/recovery/BATCH20_20261201.md`.
+- Seven Batch 17 peer-lane orders and twelve confirmed-posted Batch 19 create orders were excluded explicitly because same-day imports are absent from `SAP_LIVE_FULL`. Two provisional duplicate RCB files were deleted and are not in the final manifest.
+- Only expiring `r2b_batch20_*` tables and untracked local payloads were created. No upload, live replacement, deploy, push, or authentication login.
 ## 2026-12-01 — Batch 19 November sweep complete
 
 - Re-checked 155 post-exclusion `NO_SAP_DOC` charges from the 06:35:01 UTC matcher snapshot against current `SAP_LIVE_FULL`: 125 are now covered by exact Paid InvoiceNo or order Paid totals.

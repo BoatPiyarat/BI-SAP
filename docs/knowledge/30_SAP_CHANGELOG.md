@@ -1,3 +1,8 @@
+# 2026-12-01 — Batch 20 final November sweep
+
+- Built three final local-only 56-column shadows: RCL Motor new-payment plus RCL Motor/NonMotor create, totaling 18 new postings / THB 35,263.75.
+- Mirrored SAP values for already-Paid rows and enforced complete spine, later-Paid, silent-skip, cancellation/refund, insurer, date, amount, and positional gates.
+- Added explicit confirmed-posted Batch 17/19 exclusions to overcome the documented same-day SAP mirror lag; deleted two provisional duplicate RCB files before handoff. No upload/deploy/push.
 ## 2026-12-01 — Batch 19 November sweep shadows
 
 - Re-checked the November `NO_SAP_DOC` population against current SAP and removed 125 already-covered charges after excluding the parallel Batch 17 lane.
