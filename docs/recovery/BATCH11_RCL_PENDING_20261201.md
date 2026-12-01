@@ -264,3 +264,19 @@ Their full candidate is 4 complete spines / 36 rows / 9 new postings / THB 10,44
 | `INSURANCE_RCB_04_RCL_NONMOTOR_PROCESS_2_NEWPAYMENT_RECOVERY_BATCH11B_MULTIPERIOD_20261201.csv` | 5 evidence rows | 4 | 9 candidate | 10449.26 candidate | `e6c1fd0d6d9a3bb2f662ffcedcdfaf98af2cd69ac8af8d676b72931a1105b3ed` | No; customer-free evidence only |
 
 No `gs://interface-file/**` write, live-object replacement/deploy, push, or authentication flow occurred.
+
+## Batch 12 — shadow payloads (2026-12-01)
+
+Built only new 14-day expiring `sap_integration_v3.r2b_batch12_*` tables and local untracked payloads. No production upload, live-object change, push, or auth flow occurred. The duplicate replay removed only `spine.row_count=spine.total_periods AND spine.distinct_periods=spine.total_periods`; its 52 emitted Period-1 Paid rows across 26 items matched `SAP_LIVE_FULL` InvoiceNo, amount, PaymentDate, and channel with zero mismatches.
+
+| File | Rows | Items | New postings | THB | SHA-256 |
+|---|---:|---:|---:|---:|---|
+| `...BATCH12A_MULTIPERIOD_20261201.csv` | 36 | 4 | 9 | 10,449.26 | `d7dda771eb7adcaa0de6b09af33b1b0f42e368e29c5f7f09cc6aa31bac19fdcf` |
+| `...BATCH12B_DUPP1_TEST_20261201.csv` | 8 | 2 | 2 | 3,143.33 | `655d46a529c0f723fd646d2b9ffb537ed40e7d819430994f3aaec2f8623991d1` |
+| `...BATCH12C_DUPP1_REST_20261201.csv` | 214 | 20 | 20 | 35,120.58 | `7c9497852c9e646f1abb4e8e174148323d26e211edac5c03a971c8e095cf3f4f` |
+
+Batch12A passed the contiguous-status gate; no item was dropped. Its nine new rows emit PaymentDate: `L79887933-1` P5 `01112026`, P9 `04112026`; `L80010844-1` P4 `01112026`, P8 `05112026`; `L80710260-1` P2 `01112026`, P3 `01112026`, P4 `23112026`; `L80796724-1` P2 `01112026`, P3 `04112026`. The `01 November` values are the unchanged live closed-month clamp; the other November dates remain charge dates.
+
+Batch12B contains the two simplest three-period items: `L80779150-1`, `L81070490-1`. Excluded from Batch12C: `L79803872-1`, `L80563991-1`, and `L80966267-1` each had two target November rows rather than the required single target; `L81050039-1` had missing PolicyNo/BillingAddress fields; `L80458608-1` emitted no rows after the sole authorized spine-equality removal, so an unchanged gate still blocks it.
+
+Absolute payload directory: `C:\Users\Developer\OneDrive - Rabbit Internet\Documents\03 Project - Partner\02 SAP\Phase1.1\agentic_bootstrap\wt_v3lite_20261129\outputs\batch12_shadow_20261201`.
