@@ -1,3 +1,9 @@
+## 2026-12-01 08:31 ICT — Batch 11 RCL Pending shadows
+
+- Classified 181 Jan–Oct RCL NO_SAP_DOC charges against SAP Pending state and created only new expiring `r2b_batch11_*` evidence tables.
+- Failed closed: zero clean postings; skipped periods isolated; Motor replay rejected because its live source does not share the Health single-exclusion cause.
+- Diagnosed all 27 Batch 10 spine blocks as duplicate Period-1 SAP documents. Verified five additional periods for four multiperiod items, but wrote only customer-free evidence under the task's no-customer-name constraint.
+
 ## 2026-12-01 06:56 ICT — Batch 10 Health replay shadows
 
 - Captured current live hashes for `sap_data_engineer.RCL_HEALTH` and `sap_view.RCL_NonMotor_process_2_newpayment`; materialized 14-day-expiring Batch 10 replay, validation, and export tables in `sap_integration_v3`.

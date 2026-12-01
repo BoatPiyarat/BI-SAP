@@ -1,3 +1,10 @@
+## 2026-12-01 08:31 ICT — Batch 11 Jan–Oct RCL Pending classified fail-closed
+
+- Frozen 181 charges / 176 items / THB 282,864.24 in new 14-day-expiring `r2b_batch11_*` tables; 122 skipped-period charges are isolated from every clean candidate.
+- Exact Health replay produced four NonMotor item spines but zero releasable items. The Motor source has no equivalent Health exclusion predicate, so Motor stayed classification-only. Clean Batch 11 is header-only.
+- Batch 11B proved all 27 spine failures are duplicate Period-1 SAP-document cases. Five additional periods across four items are genuine successful RABBIT_LENDING charges, but the PII-bearing 56-column payload was withheld because this task forbids customer names in output. Customer-free evidence only; no production write or push.
+- Details: `docs/recovery/BATCH11_RCL_PENDING_20261201.md`.
+
 ## 2026-12-01 06:56 ICT — Batch 10 Health replay shadows complete
 
 - Confirmed the 63 affected Health orders are excluded by the current live `RCL_HEALTH` FIX 3 cancelled-change predicate. Replayed the current live SQL with only that predicate scoped to the 63 orders, then replayed the current live NonMotor new-payment SQL with only its source reference changed.

@@ -1,0 +1,14 @@
+{
+  "nonmotor": {
+    "orders": 4,
+    "source_live_sha256": "539c320a4c6e8bf187dc2780505c2db31ef4bf6c2bb2a36825484a9fc5a8cbda",
+    "source_replay_sha256": "ae10110d22ab65610fcafa5ef7241b50c239894624008261c1619fc0ea5ea44e",
+    "payment_live_sha256": "8f937c2b8c5062a4077b23a264c4e45e2b04813f5586857c6c262303e349d280",
+    "payment_replay_sha256": "f5c837429f62d1cb4503a44a9ffbf13eed5bde24b5b12bea1de87576e3efee73"
+  },
+  "motor": {
+    "orders": 8,
+    "not_replayed": true,
+    "predicate_occurrences": 0
+  }
+}
