@@ -1,3 +1,7 @@
+## 2026-12-01 14:14 ICT — Batch 17 shadow payloads
+
+Added a reusable local exporter and documented three validated Batch 17 shadow CSVs. No production upload, deployment, push, or live-object replacement.
+
 ## 2026-12-01 08:31 ICT — Batch 11 RCL Pending shadows
 
 - Classified 181 Jan–Oct RCL NO_SAP_DOC charges against SAP Pending state and created only new expiring `r2b_batch11_*` evidence tables.

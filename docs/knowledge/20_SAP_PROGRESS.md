@@ -1,3 +1,7 @@
+## 2026-12-01 14:14 ICT — Batch 17 shadow recovery
+
+Built three local-only shadow CSVs from expiring `r2b_batch17_*` tables: Batch17A one RCL NonMotor item, Batch17B two RCL NonMotor items, and Batch17C two RCL Motor items. R5 blocks L81216990-V1; no Batch17E backlog and no Batch17D TEST file were produced. Full evidence: `docs/recovery/BATCH16_20261201.md`.
+
 ## 2026-12-01 08:31 ICT — Batch 11 Jan–Oct RCL Pending classified fail-closed
 
 - Frozen 181 charges / 176 items / THB 282,864.24 in new 14-day-expiring `r2b_batch11_*` tables; 122 skipped-period charges are isolated from every clean candidate.
