@@ -42,7 +42,7 @@ On rejection, fetch + rebase and retry; never force-push.
 |---|---|---|
 | `sql/**`, `docs/knowledge/**`, `docs/design/**`, `docs/FINDINGS_*`, `AGENT_RULES.md`, `CLAUDE.md`, this file | **Codex** | Main implementation and knowledge owner; one batched query plan |
 | `docs/reviews/*-claude.md` and Claude's review commits | **Claude Code** | Commits and pushes its own reviews; Codex reads but never edits these files |
-| Approved deployment | **Codex only** | Boat decision 2026-08-02; still requires scoped Boat deploy authorization and Class A PASS. Claude Code reviews/hands off but never deploys |
+| Approved deployment | **Claude Code or Codex** | Boat decision 2026-12-04 (supersedes Codex-only of 2026-08-02); requires Class A PASS from the other agent + scoped Boat "deploy OK". See AGENT_RULES §DEPLOYERS |
 
 **File-level single-writer principle:** ownership is by file domain, not by branch. Claude Code
 commits its own review files directly; Codex must not wait for or copy them. Both writers rebase

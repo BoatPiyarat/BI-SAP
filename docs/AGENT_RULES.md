@@ -1,6 +1,6 @@
 # AGENT_RULES.md — single source of rules for ALL coding agents
 Canonical. `CLAUDE.md` and `AGENTS.md` are pointers to this file. Never duplicate rules into them.
-Last updated: 2026-07-30
+Last updated: 2026-12-04
 
 ## Agent skills
 
@@ -69,14 +69,22 @@ require constant clarification.
   definition, preserve every other byte/behavior (including current inline PaymentDate and
   BatchRunDate rules), and prove the compulsory-installment predicate remains unchanged. This is
   not a general exception for `sap_data_engineer` or any other legacy object.
-- **Never write to `gs://interface-file/**`.** That is production; SAP pulls it every 15 minutes. Shadow prefixes only.
+- **`gs://interface-file/**` is production** (SAP pulls it hourly at minute :15). Write there only
+  under the DEPLOYERS rule below: canonical pre-export gate PASS on an immutable snapshot, Class A
+  review PASS, Boat's explicit "deploy OK" in the session, archive copy first, `overwrite=false`,
+  file in place by HH:10 for the HH:15 pull, and read-back after the write. Otherwise shadow prefixes only.
 - **DEPLOY GATE:** replacing anything existing consumers read (views, tables, procedures — even inside v3) requires: dry-run evidence + a one-paragraph change summary + explicit human "deploy OK" in that session. Building/testing *new* objects needs no approval.
-- **SINGLE DEPLOYER (Boat, 2026-08-02): Codex only.** Claude Code may prepare source, run
-  read-only verification, and issue Class A review verdicts, but must not deploy, CALL a mutating
-  procedure, write `gs://**`, or mutate a scheduler/production object. After review PASS and Boat's
-  scoped production approval, Claude Code hands the exact reviewed commit and runbook to Codex;
-  Codex executes and records job IDs/results. Any change of deployer requires a newer explicit Boat
-  decision in the conversation and canonical docs before execution.
+- **DEPLOYERS (Boat, 2026-12-04, chat: "แก้ไข agent rule อนุญาต ให้ทั้ง Claude code และ codex deploy
+  และแก้ไขได้ เมื่อผ่าน reviewed"; supersedes SINGLE DEPLOYER of 2026-08-02):** Claude Code and
+  Codex may both deploy and modify production objects (views, tables, procedures, schedulers,
+  `gs://**` writes, including `gs://interface-file/**`) once all of these hold:
+  * the exact artifact/commit has a Class A review **PASS** from the *other* agent (no self-review);
+  * the DEPLOY GATE above is met (dry-run evidence, change summary, Boat's explicit "deploy OK" in
+    that session, scoped to the reviewed artifact);
+  * for interface files, the canonical pre-export gate passes on the exact rows written.
+  The deploying agent records job IDs/results in the task doc and `30_SAP_CHANGELOG.md`. Only one
+  agent executes a given deployment; the other does not repeat it. Vendor-owned components and
+  destructive-op approval rules below still apply.
 - **SAP truth = `sap_integration_v2.SAP_LIVE_FULL`** (use `stg_sap_state` / `sap_mirror_state` when you need one row per (OrderItem, Period)). `raw_sap_live` never existed. The deployed extract path is `gs://rcb-bronze-zone/SAP/production_database/` and control path is `gs://rcb-bronze-zone/SAP/_extract_control/`; the old bucket name found in historical plans was never real.
 - **Repository is not live truth for legacy objects.** For `sap_view.*` and `sap_data_engineer.*`, files under `sql/production/` and `sql/sap_view/` are baseline captures that may drift. Before any claim about live behavior, read the current definition from `INFORMATION_SCHEMA.VIEWS` or `bq show --view`; cite the object and query/show timestamp. A repo-only conclusion must be labelled baseline-only, never live.
 - Never derive status or InvoiceNo from `SAP_LIVE`, `SAP_LIVE_2024`, `SAP_LIVE_2025`, or `SAP_LIVE_2026` directly; those are raw per-year shards unioned by `SAP_LIVE_FULL`.
